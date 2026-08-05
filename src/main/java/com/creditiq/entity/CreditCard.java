@@ -21,6 +21,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+
+import com.creditiq.entity.RewardProgram;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -47,6 +53,10 @@ public class CreditCard {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reward_program_id")
+    private RewardProgram rewardProgram;
 
     // ==========================
     // Business Fields
@@ -82,8 +92,8 @@ public class CreditCard {
     @Column(name = "current_spend", precision = 12, scale = 2)
     private BigDecimal currentSpend;
 
-    @Column(name = "reward_points_balance")
-    private Integer rewardPointsBalance;
+    @Column(name = "reward_quantity_balance")
+    private Integer rewardQuantityBalance;
 
     @Column(name = "reward_value_balance", precision = 12, scale = 2)
     private BigDecimal rewardValueBalance;

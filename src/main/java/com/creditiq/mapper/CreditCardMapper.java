@@ -24,7 +24,7 @@ public class CreditCardMapper {
                 .annualFee(request.getAnnualFee())
                 .feeWaiverTarget(request.getFeeWaiverTarget())
                 .currentSpend(BigDecimal.ZERO)
-                .rewardPointsBalance(0)
+                .rewardQuantityBalance(0)
                 .rewardValueBalance(BigDecimal.ZERO)
                 .build();
     }
@@ -37,7 +37,7 @@ public class CreditCardMapper {
                 .cardName(creditCard.getCardName())
                 .totalLimit(creditCard.getTotalLimit())
                 .availableLimit(creditCard.getAvailableLimit())
-                .rewardPointsBalance(creditCard.getRewardPointsBalance())
+                .rewardQuantityBalance(creditCard.getRewardQuantityBalance())
                 .rewardValueBalance(creditCard.getRewardValueBalance())
                 .statementDate(creditCard.getStatementDate())
                 .dueDate(creditCard.getDueDate())

@@ -38,7 +38,7 @@ public class CreditCardResponseDTO {
     // Reward Details
     // ==========================
 
-    private Integer rewardPointsBalance;
+    private Integer rewardQuantityBalance;
 
     private BigDecimal rewardValueBalance;
 

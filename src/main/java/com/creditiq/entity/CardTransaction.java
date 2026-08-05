@@ -55,7 +55,7 @@ public class CardTransaction {
     private CreditCard creditCard;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "statement_id", nullable = false)
+    @JoinColumn(name = "statement_id", nullable = true)
     private CardStatement cardStatement;
 
     // ==========================
@@ -79,8 +79,11 @@ public class CardTransaction {
     @Column(name = "transaction_type", nullable = false)
     private TransactionType transactionType;
 
-    @Column(name = "reward_earned")
-    private Integer rewardEarned;
+    @Column(name = "reward_quantity", precision = 12, scale = 2)
+    private BigDecimal rewardQuantity;
+
+    @Column(name = "reward_monetary_value", precision = 12, scale = 2)
+    private BigDecimal rewardMonetaryValue;
 
     @Column(name = "is_reward_eligible")
     private Boolean rewardEligible;
