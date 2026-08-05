@@ -8,8 +8,10 @@ import com.creditiq.dto.CreateCreditCardRequestDTO;
 import com.creditiq.dto.CreditCardResponseDTO;
 import com.creditiq.service.CreditCardService;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/api/v1/credit-cards")
+@RequestMapping("/api/v1/cards")
 public class CreditCardController {
 
     private final CreditCardService creditCardService;
@@ -26,5 +28,35 @@ public class CreditCardController {
                 creditCardService.createCreditCard(request);
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<CreditCardResponseDTO>> getCardsByUserId(
+            @PathVariable Long userId) {
+
+        List<CreditCardResponseDTO> cards =
+                creditCardService.getCardsByUserId(userId);
+
+        return ResponseEntity.ok(cards);
+    }
+
+    @PutMapping("/{cardId}")
+    public ResponseEntity<CreditCardResponseDTO> updateCreditCard(
+            @PathVariable Long cardId,
+            @RequestBody CreateCreditCardRequestDTO request) {
+
+        CreditCardResponseDTO response =
+                creditCardService.updateCreditCard(cardId, request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{cardId}")
+    public ResponseEntity<String> deleteCreditCard(
+            @PathVariable Long cardId) {
+
+        creditCardService.deleteCreditCard(cardId);
+
+        return ResponseEntity.ok("Credit card deleted successfully.");
     }
 }
