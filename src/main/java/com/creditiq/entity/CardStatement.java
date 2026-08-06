@@ -8,6 +8,8 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import com.creditiq.enums.PaymentStatus;
 
+import com.creditiq.enums.StatementStatus;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -57,11 +59,21 @@ public class CardStatement {
     // Business Fields
     // ==========================
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "statement_status", nullable = false)
+    private StatementStatus statementStatus;
+
     @Column(name = "statement_date", nullable = false)
     private Integer statementDate;
 
     @Column(name = "due_date", nullable = false)
     private Integer dueDate;
+
+    @Column(name = "billing_month", nullable = false)
+    private Integer billingMonth;
+
+    @Column(name = "billing_year", nullable = false)
+    private Integer billingYear;
 
     @Column(name = "billed_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal billedAmount;
@@ -78,6 +90,21 @@ public class CardStatement {
 
     @Column(name = "payment_date")
     private LocalDate paymentDate;
+
+    @Column(name = "reward_earned", precision = 12, scale = 2)
+    private BigDecimal rewardEarned;
+
+    @Column(name = "billing_period_start", nullable = false)
+    private LocalDate billingPeriodStart;
+
+    @Column(name = "billing_period_end", nullable = false)
+    private LocalDate billingPeriodEnd;
+
+    @Column(name = "statement_generated_date", nullable = false)
+    private LocalDate statementGeneratedDate;
+
+    @Column(name = "statement_close_date")
+    private LocalDate statementCloseDate;
 
     // ==========================
     // Audit Field

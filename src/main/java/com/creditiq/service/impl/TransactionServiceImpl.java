@@ -19,6 +19,12 @@ import com.creditiq.dto.RewardResult;
 
 import com.creditiq.engine.RewardEngine;
 
+import com.creditiq.service.StatementService;
+
+import com.creditiq.exception.CardNotFoundException;
+
+import org.springframework.transaction.annotation.Transactional;
+
 @Service
 public class TransactionServiceImpl implements TransactionService {
 
@@ -26,25 +32,29 @@ public class TransactionServiceImpl implements TransactionService {
     private final CreditCardRepository creditCardRepository;
     private final TransactionMapper transactionMapper;
     private final RewardEngine rewardEngine;
+    private final StatementService statementService;
 
     public TransactionServiceImpl(
             CardTransactionRepository transactionRepository,
             CreditCardRepository creditCardRepository,
             TransactionMapper transactionMapper,
-            RewardEngine rewardEngine) {
+            RewardEngine rewardEngine,
+            StatementService statementService) {
 
         this.transactionRepository = transactionRepository;
         this.creditCardRepository = creditCardRepository;
         this.transactionMapper = transactionMapper;
         this.rewardEngine = rewardEngine;
+        this.statementService = statementService;
     }
 
     @Override
+    @Transactional
     public TransactionResponseDTO createTransaction(
             CreateTransactionRequestDTO request) {
 
         CreditCard creditCard = creditCardRepository.findById(request.getCardId())
-                .orElseThrow(() -> new RuntimeException("Credit Card not found."));
+                .orElseThrow(() -> new CardNotFoundException(request.getCardId()));
 
         CardTransaction transaction =
                 transactionMapper.toEntity(request);
@@ -70,9 +80,6 @@ public class TransactionServiceImpl implements TransactionService {
                 creditCard.getRewardValueBalance()
                         .add(rewardResult.getRewardMonetaryValue()));
 
-        creditCard.setRewardValueBalance(
-                creditCard.getRewardValueBalance()
-                        .add(rewardResult.getRewardMonetaryValue()));
 
         creditCard.setAvailableLimit(
                 creditCard.getAvailableLimit().subtract(request.getAmount()));
@@ -87,6 +94,8 @@ public class TransactionServiceImpl implements TransactionService {
 
         CardTransaction savedTransaction =
                 transactionRepository.save(transaction);
+
+        statementService.updateStatement(savedTransaction);
 
         return transactionMapper.toResponseDTO(savedTransaction);
     }
