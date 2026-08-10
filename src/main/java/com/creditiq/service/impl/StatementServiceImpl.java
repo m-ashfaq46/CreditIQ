@@ -73,10 +73,10 @@ public class StatementServiceImpl implements StatementService {
                     .dueDate(creditCard.getDueDate())
                     .billingMonth(billingCycle.getBillingMonth())
                     .billingYear(billingCycle.getBillingYear())
-
                     .billingPeriodStart(billingCycle.getBillingPeriodStart())
                     .billingPeriodEnd(billingCycle.getBillingPeriodEnd())
                     .statementGeneratedDate(billingCycle.getStatementGeneratedDate())
+                    .statementStatus(StatementStatus.OPEN)
                     .billedAmount(BigDecimal.ZERO)
                     .rewardEarned(BigDecimal.ZERO)
                     .minimumDue(BigDecimal.ZERO)
@@ -89,6 +89,21 @@ public class StatementServiceImpl implements StatementService {
         statement.setBilledAmount(
                 statement.getBilledAmount()
                         .add(transaction.getAmount()));
+
+        if (statement.getAmountPaid()
+                .compareTo(statement.getBilledAmount()) >= 0) {
+
+            statement.setPaymentStatus(PaymentStatus.PAID);
+
+        } else if (statement.getAmountPaid()
+                .compareTo(BigDecimal.ZERO) > 0) {
+
+            statement.setPaymentStatus(PaymentStatus.PARTIALLY_PAID);
+
+        } else {
+
+            statement.setPaymentStatus(PaymentStatus.UNPAID);
+        }
 
         statement.setRewardEarned(
                 statement.getRewardEarned()

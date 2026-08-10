@@ -3,7 +3,9 @@ package com.creditiq.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.creditiq.dto.StatementResponseDTO;
 import com.creditiq.entity.CardStatement;
+import com.creditiq.mapper.StatementMapper;
 import com.creditiq.service.StatementService;
 
 @RestController
@@ -11,17 +13,24 @@ import com.creditiq.service.StatementService;
 public class StatementController {
 
     private final StatementService statementService;
+    private final StatementMapper statementMapper;
 
-    public StatementController(StatementService statementService) {
+    public StatementController(
+            StatementService statementService,
+            StatementMapper statementMapper) {
+
         this.statementService = statementService;
+        this.statementMapper = statementMapper;
     }
 
     @PostMapping("/{statementId}/close")
-    public ResponseEntity<CardStatement> closeStatement(
+    public ResponseEntity<StatementResponseDTO> closeStatement(
             @PathVariable Long statementId) {
 
-        return ResponseEntity.ok(
-                statementService.closeStatement(statementId));
-    }
+        CardStatement statement =
+                statementService.closeStatement(statementId);
 
+        return ResponseEntity.ok(
+                statementMapper.toResponseDTO(statement));
+    }
 }

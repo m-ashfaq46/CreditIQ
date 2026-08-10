@@ -27,7 +27,19 @@ public class CreditCardController {
         CreditCardResponseDTO response =
                 creditCardService.createCreditCard(request);
 
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return new ResponseEntity<>(
+                response,
+                HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{cardId}")
+    public ResponseEntity<CreditCardResponseDTO> getCreditCardById(
+            @PathVariable Long cardId) {
+
+        CreditCardResponseDTO response =
+                creditCardService.getCreditCardById(cardId);
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/user/{userId}")
@@ -46,7 +58,9 @@ public class CreditCardController {
             @RequestBody CreateCreditCardRequestDTO request) {
 
         CreditCardResponseDTO response =
-                creditCardService.updateCreditCard(cardId, request);
+                creditCardService.updateCreditCard(
+                        cardId,
+                        request);
 
         return ResponseEntity.ok(response);
     }
@@ -57,6 +71,7 @@ public class CreditCardController {
 
         creditCardService.deleteCreditCard(cardId);
 
-        return ResponseEntity.ok("Credit card deleted successfully.");
+        return ResponseEntity.ok(
+                "Credit card deleted successfully.");
     }
 }

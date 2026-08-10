@@ -5,12 +5,11 @@ import org.springframework.stereotype.Service;
 import com.creditiq.dto.CreateCreditCardRequestDTO;
 import com.creditiq.dto.CreditCardResponseDTO;
 import com.creditiq.entity.CreditCard;
+import com.creditiq.entity.User;
 import com.creditiq.mapper.CreditCardMapper;
 import com.creditiq.repository.CreditCardRepository;
-import com.creditiq.service.CreditCardService;
-
-import com.creditiq.entity.User;
 import com.creditiq.repository.UserRepository;
+import com.creditiq.service.CreditCardService;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -32,10 +31,9 @@ public class CreditCardServiceImpl implements CreditCardService {
         this.creditCardMapper = creditCardMapper;
     }
 
-
-
     @Override
-    public CreditCardResponseDTO createCreditCard(CreateCreditCardRequestDTO request) {
+    public CreditCardResponseDTO createCreditCard(
+            CreateCreditCardRequestDTO request) {
 
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found."));
@@ -44,21 +42,31 @@ public class CreditCardServiceImpl implements CreditCardService {
 
         creditCard.setUser(user);
 
-        CreditCard savedCard = creditCardRepository.save(creditCard);
+        CreditCard savedCard =
+                creditCardRepository.save(creditCard);
 
         return creditCardMapper.toResponseDTO(savedCard);
     }
 
     @Override
+    public CreditCardResponseDTO getCreditCardById(Long cardId) {
+
+        CreditCard creditCard = creditCardRepository.findById(cardId)
+                .orElseThrow(() ->
+                        new RuntimeException("Credit Card not found."));
+
+        return creditCardMapper.toResponseDTO(creditCard);
+    }
+
+    @Override
     public List<CreditCardResponseDTO> getCardsByUserId(Long userId) {
 
-        List<CreditCard> cards = creditCardRepository.findByUserUserId(userId);
+        List<CreditCard> cards =
+                creditCardRepository.findByUserUserId(userId);
 
         return cards.stream()
                 .map(creditCardMapper::toResponseDTO)
                 .collect(Collectors.toList());
-
-
     }
 
     @Override
@@ -66,8 +74,11 @@ public class CreditCardServiceImpl implements CreditCardService {
             Long cardId,
             CreateCreditCardRequestDTO request) {
 
-        CreditCard creditCard = creditCardRepository.findById(cardId)
-                .orElseThrow(() -> new RuntimeException("Credit Card not found."));
+        CreditCard creditCard =
+                creditCardRepository.findById(cardId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Credit Card not found."));
 
         creditCard.setBankName(request.getBankName());
         creditCard.setCardName(request.getCardName());
@@ -77,7 +88,8 @@ public class CreditCardServiceImpl implements CreditCardService {
         creditCard.setAnnualFee(request.getAnnualFee());
         creditCard.setFeeWaiverTarget(request.getFeeWaiverTarget());
 
-        CreditCard updatedCard = creditCardRepository.save(creditCard);
+        CreditCard updatedCard =
+                creditCardRepository.save(creditCard);
 
         return creditCardMapper.toResponseDTO(updatedCard);
     }
@@ -85,8 +97,11 @@ public class CreditCardServiceImpl implements CreditCardService {
     @Override
     public void deleteCreditCard(Long cardId) {
 
-        CreditCard creditCard = creditCardRepository.findById(cardId)
-                .orElseThrow(() -> new RuntimeException("Credit Card not found."));
+        CreditCard creditCard =
+                creditCardRepository.findById(cardId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Credit Card not found."));
 
         creditCardRepository.delete(creditCard);
     }

@@ -7,7 +7,10 @@ import java.util.List;
 
 public interface CreditCardService {
 
-    CreditCardResponseDTO createCreditCard(CreateCreditCardRequestDTO request);
+    CreditCardResponseDTO createCreditCard(
+            CreateCreditCardRequestDTO request);
+
+    CreditCardResponseDTO getCreditCardById(Long cardId);
 
     List<CreditCardResponseDTO> getCardsByUserId(Long userId);
 
@@ -16,5 +19,4 @@ public interface CreditCardService {
             CreateCreditCardRequestDTO request);
 
     void deleteCreditCard(Long cardId);
-
 }

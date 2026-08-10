@@ -70,6 +70,19 @@ public class PaymentServiceImpl implements PaymentService {
 
         statement.setAmountPaid(totalAfterPayment);
 
+        statement.setPaymentDate(request.getPaymentDate());
+
+        if (statement.getAmountPaid()
+                .compareTo(statement.getBilledAmount()) >= 0) {
+
+            statement.setPaymentStatus(PaymentStatus.PAID);
+
+        } else if (statement.getAmountPaid()
+                .compareTo(BigDecimal.ZERO) > 0) {
+
+            statement.setPaymentStatus(PaymentStatus.PARTIALLY_PAID);
+        }
+
         if (statement.getAmountPaid()
                 .compareTo(statement.getBilledAmount()) >= 0) {
 
