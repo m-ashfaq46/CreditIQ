@@ -7,8 +7,12 @@ import com.creditiq.dto.TransactionResponseDTO;
 
 public interface TransactionService {
 
-    TransactionResponseDTO createTransaction(CreateTransactionRequestDTO request);
+    TransactionResponseDTO createTransaction(
+            CreateTransactionRequestDTO request);
 
-    List<TransactionResponseDTO> getTransactionsByCardId(Long cardId);
+    List<TransactionResponseDTO> getTransactionsByCardId(
+            Long cardId);
 
+    List<TransactionResponseDTO> getTransactionsByStatementId(
+            Long statementId);
 }

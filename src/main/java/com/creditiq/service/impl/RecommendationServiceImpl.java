@@ -27,8 +27,11 @@ public class RecommendationServiceImpl
             CreditCardRepository creditCardRepository,
             RewardEngine rewardEngine) {
 
-        this.creditCardRepository = creditCardRepository;
-        this.rewardEngine = rewardEngine;
+        this.creditCardRepository =
+                creditCardRepository;
+
+        this.rewardEngine =
+                rewardEngine;
     }
 
     @Override
@@ -45,7 +48,7 @@ public class RecommendationServiceImpl
 
             RewardRule rule =
                     rewardEngine.findMatchingRule(
-                            card.getRewardProgram(),
+                            card,
                             request.getMerchantName(),
                             request.getCategory().name());
 

@@ -3,6 +3,8 @@ package com.creditiq.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.creditiq.enums.RewardProfile;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -26,6 +28,14 @@ public class CreditCardResponseDTO {
 
     private String cardName;
 
+
+    // ==========================
+    // Reward Configuration
+    // ==========================
+
+    private RewardProfile rewardProfile;
+
+
     // ==========================
     // Credit Details
     // ==========================
@@ -33,6 +43,7 @@ public class CreditCardResponseDTO {
     private BigDecimal totalLimit;
 
     private BigDecimal availableLimit;
+
 
     // ==========================
     // Reward Details
@@ -42,6 +53,7 @@ public class CreditCardResponseDTO {
 
     private BigDecimal rewardValueBalance;
 
+
     // ==========================
     // Billing Details
     // ==========================
@@ -49,6 +61,7 @@ public class CreditCardResponseDTO {
     private Integer statementDate;
 
     private Integer dueDate;
+
 
     // ==========================
     // Audit Field

@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import com.creditiq.exception.ClosedStatementException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -45,6 +47,39 @@ public class GlobalExceptionHandler {
         response.put("path", request.getRequestURI());
 
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ClosedStatementException.class)
+    public ResponseEntity<Map<String, Object>> handleClosedStatement(
+            ClosedStatementException ex,
+            HttpServletRequest request) {
+
+        Map<String, Object> response =
+                new LinkedHashMap<>();
+
+        response.put(
+                "timestamp",
+                LocalDateTime.now());
+
+        response.put(
+                "status",
+                HttpStatus.CONFLICT.value());
+
+        response.put(
+                "error",
+                HttpStatus.CONFLICT.getReasonPhrase());
+
+        response.put(
+                "message",
+                ex.getMessage());
+
+        response.put(
+                "path",
+                request.getRequestURI());
+
+        return new ResponseEntity<>(
+                response,
+                HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(RuntimeException.class)

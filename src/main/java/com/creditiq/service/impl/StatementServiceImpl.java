@@ -15,10 +15,13 @@ import com.creditiq.entity.CreditCard;
 import com.creditiq.enums.PaymentStatus;
 import com.creditiq.enums.StatementStatus;
 import com.creditiq.enums.TransactionType;
+import com.creditiq.exception.ClosedStatementException;
 import com.creditiq.exception.StatementNotFoundException;
 import com.creditiq.repository.CardStatementRepository;
 import com.creditiq.service.BillingCycleService;
 import com.creditiq.service.StatementService;
+
+import java.util.List;
 
 @Service
 public class StatementServiceImpl implements StatementService {
@@ -40,20 +43,24 @@ public class StatementServiceImpl implements StatementService {
     public CardStatement updateStatement(
             CardTransaction transaction) {
 
-        CreditCard creditCard = transaction.getCreditCard();
+        CreditCard creditCard =
+                transaction.getCreditCard();
 
         BillingCycleDTO billingCycle =
                 billingCycleService.calculateBillingCycle(
                         creditCard.getStatementDate(),
                         transaction.getTransactionDate());
 
+        /*
+         * Find any statement that already exists for
+         * this card and billing cycle.
+         */
         Optional<CardStatement> existingStatement =
                 statementRepository
-                        .findByCreditCardCardIdAndBillingMonthAndBillingYearAndStatementStatus(
+                        .findByCreditCardCardIdAndBillingMonthAndBillingYear(
                                 creditCard.getCardId(),
                                 billingCycle.getBillingMonth(),
-                                billingCycle.getBillingYear(),
-                                StatementStatus.OPEN);
+                                billingCycle.getBillingYear());
 
         CardStatement statement;
 
@@ -61,42 +68,62 @@ public class StatementServiceImpl implements StatementService {
 
             statement = existingStatement.get();
 
+            /*
+             * A closed statement is a historical financial
+             * record and must not be modified.
+             */
+            if (statement.getStatementStatus()
+                    == StatementStatus.CLOSED) {
+
+                throw new ClosedStatementException(
+                        "Cannot add transaction because the "
+                                + billingCycle.getBillingMonth()
+                                + "/"
+                                + billingCycle.getBillingYear()
+                                + " statement is already closed.");
+            }
+
         } else {
 
+            /*
+             * No statement exists for this billing cycle,
+             * so create a new OPEN statement.
+             */
             statement = CardStatement.builder()
                     .creditCard(creditCard)
-                    .statementDate(creditCard.getStatementDate())
-                    .dueDate(creditCard.getDueDate())
-                    .billingMonth(billingCycle.getBillingMonth())
-                    .billingYear(billingCycle.getBillingYear())
+                    .statementDate(
+                            creditCard.getStatementDate())
+                    .dueDate(
+                            creditCard.getDueDate())
+                    .billingMonth(
+                            billingCycle.getBillingMonth())
+                    .billingYear(
+                            billingCycle.getBillingYear())
                     .billingPeriodStart(
                             billingCycle.getBillingPeriodStart())
                     .billingPeriodEnd(
                             billingCycle.getBillingPeriodEnd())
                     .statementGeneratedDate(
-                            billingCycle.getStatementGeneratedDate())
-                    .statementStatus(StatementStatus.OPEN)
-                    .billedAmount(BigDecimal.ZERO)
-                    .rewardEarned(BigDecimal.ZERO)
-                    .minimumDue(BigDecimal.ZERO)
-                    .amountPaid(BigDecimal.ZERO)
-                    .paymentStatus(PaymentStatus.UNPAID)
+                            billingCycle
+                                    .getStatementGeneratedDate())
+                    .statementStatus(
+                            StatementStatus.OPEN)
+                    .billedAmount(
+                            BigDecimal.ZERO)
+                    .rewardEarned(
+                            BigDecimal.ZERO)
+                    .minimumDue(
+                            BigDecimal.ZERO)
+                    .amountPaid(
+                            BigDecimal.ZERO)
+                    .paymentStatus(
+                            PaymentStatus.UNPAID)
                     .build();
         }
 
         /*
-         * Update statement amount according to transaction type.
-         *
-         * PURCHASE / FEE / CASH_WITHDRAWAL
-         *      -> increases the amount owed.
-         *
-         * REFUND / REVERSAL
-         *      -> decreases the amount owed.
-         *
-         * PAYMENT
-         *      -> handled separately through CardPayment /
-         *         PaymentService and therefore does not modify
-         *         billedAmount here.
+         * Update statement amount according to
+         * transaction type.
          */
         switch (transaction.getTransactionType()) {
 
@@ -120,6 +147,7 @@ public class StatementServiceImpl implements StatementService {
                 break;
 
             case PAYMENT:
+
                 /*
                  * Payments are handled by PaymentService.
                  */
@@ -127,24 +155,26 @@ public class StatementServiceImpl implements StatementService {
         }
 
         /*
-         * Prevent the statement amount from becoming negative.
+         * Prevent the statement amount from
+         * becoming negative.
          */
         if (statement.getBilledAmount()
                 .compareTo(BigDecimal.ZERO) < 0) {
 
-            statement.setBilledAmount(BigDecimal.ZERO);
+            statement.setBilledAmount(
+                    BigDecimal.ZERO);
         }
 
         /*
-         * Recalculate payment status after the statement amount
-         * has been updated.
+         * Recalculate payment status.
          */
         if (statement.getAmountPaid()
                 .compareTo(statement.getBilledAmount()) >= 0
                 && statement.getBilledAmount()
                 .compareTo(BigDecimal.ZERO) > 0) {
 
-            statement.setPaymentStatus(PaymentStatus.PAID);
+            statement.setPaymentStatus(
+                    PaymentStatus.PAID);
 
         } else if (statement.getAmountPaid()
                 .compareTo(BigDecimal.ZERO) > 0) {
@@ -154,44 +184,61 @@ public class StatementServiceImpl implements StatementService {
 
         } else {
 
-            statement.setPaymentStatus(PaymentStatus.UNPAID);
+            statement.setPaymentStatus(
+                    PaymentStatus.UNPAID);
         }
 
         /*
-         * Only eligible reward transactions contribute to the
-         * statement's reward summary.
+         * Update reward summary.
          */
         if (transaction.getRewardMonetaryValue() != null) {
 
             statement.setRewardEarned(
                     statement.getRewardEarned()
-                            .add(transaction.getRewardMonetaryValue()));
+                            .add(
+                                    transaction
+                                            .getRewardMonetaryValue()));
         }
 
         /*
-         * Minimum due = 5% of the current billed amount.
+         * Minimum due = 5% of billed amount.
          */
         statement.setMinimumDue(
                 statement.getBilledAmount()
-                        .multiply(BigDecimal.valueOf(0.05))
-                        .setScale(2, RoundingMode.HALF_UP));
+                        .multiply(
+                                BigDecimal.valueOf(0.05))
+                        .setScale(
+                                2,
+                                RoundingMode.HALF_UP));
 
         return statementRepository.save(statement);
     }
 
     @Override
     @Transactional
-    public CardStatement closeStatement(Long statementId) {
+    public CardStatement closeStatement(
+            Long statementId) {
 
         CardStatement statement =
                 statementRepository.findById(statementId)
                         .orElseThrow(() ->
-                                new StatementNotFoundException(statementId));
+                                new StatementNotFoundException(
+                                        statementId));
 
-        statement.setStatementStatus(StatementStatus.CLOSED);
+        statement.setStatementStatus(
+                StatementStatus.CLOSED);
 
-        statement.setStatementCloseDate(LocalDate.now());
+        statement.setStatementCloseDate(
+                LocalDate.now());
 
         return statementRepository.save(statement);
+    }
+
+    @Override
+    public List<CardStatement> getStatementsByCardId(
+            Long cardId) {
+
+        return statementRepository
+                .findByCreditCardCardId(cardId);
     }
 }

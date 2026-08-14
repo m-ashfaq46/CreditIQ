@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import com.creditiq.enums.CalculationType;
 import com.creditiq.enums.EligibleSpendMode;
+import com.creditiq.enums.RewardProfileScope;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +22,8 @@ public class RewardRuleDTO {
     private Long ruleId;
 
     private Long programId;
+
+    private RewardProfileScope rewardProfileScope;
 
     private String merchantPattern;
 

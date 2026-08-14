@@ -18,7 +18,9 @@ public class TransactionController {
 
     private final TransactionService transactionService;
 
-    public TransactionController(TransactionService transactionService) {
+    public TransactionController(
+            TransactionService transactionService) {
+
         this.transactionService = transactionService;
     }
 
@@ -29,14 +31,29 @@ public class TransactionController {
         TransactionResponseDTO response =
                 transactionService.createTransaction(request);
 
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return new ResponseEntity<>(
+                response,
+                HttpStatus.CREATED);
     }
 
     @GetMapping("/card/{cardId}")
-    public ResponseEntity<List<TransactionResponseDTO>> getTransactionsByCardId(
+    public ResponseEntity<List<TransactionResponseDTO>>
+    getTransactionsByCardId(
             @PathVariable Long cardId) {
 
         return ResponseEntity.ok(
-                transactionService.getTransactionsByCardId(cardId));
+                transactionService
+                        .getTransactionsByCardId(cardId));
+    }
+
+    @GetMapping("/statement/{statementId}")
+    public ResponseEntity<List<TransactionResponseDTO>>
+    getTransactionsByStatementId(
+            @PathVariable Long statementId) {
+
+        return ResponseEntity.ok(
+                transactionService
+                        .getTransactionsByStatementId(
+                                statementId));
     }
 }

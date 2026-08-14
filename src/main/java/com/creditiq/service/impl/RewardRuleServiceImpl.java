@@ -19,15 +19,21 @@ import com.creditiq.service.RewardRuleService;
 public class RewardRuleServiceImpl implements RewardRuleService {
 
     private final RewardRuleRepository rewardRuleRepository;
+
     private final RewardProgramRepository rewardProgramRepository;
+
 
     public RewardRuleServiceImpl(
             RewardRuleRepository rewardRuleRepository,
             RewardProgramRepository rewardProgramRepository) {
 
-        this.rewardRuleRepository = rewardRuleRepository;
-        this.rewardProgramRepository = rewardProgramRepository;
+        this.rewardRuleRepository =
+                rewardRuleRepository;
+
+        this.rewardProgramRepository =
+                rewardProgramRepository;
     }
+
 
     @Override
     @Transactional
@@ -35,31 +41,66 @@ public class RewardRuleServiceImpl implements RewardRuleService {
             RewardRuleDTO request) {
 
         RewardProgram rewardProgram =
-                rewardProgramRepository.findById(request.getProgramId())
+                rewardProgramRepository.findById(
+                                request.getProgramId())
                         .orElseThrow(() ->
                                 new RewardProgramNotFoundException(
                                         request.getProgramId()));
 
-        RewardRule rewardRule = RewardRule.builder()
-                .rewardProgram(rewardProgram)
-                .merchantPattern(request.getMerchantPattern())
-                .category(request.getCategory())
-                .calculationType(request.getCalculationType())
-                .rewardRate(request.getRewardRate())
-                .spendUnit(request.getSpendUnit())
-                .eligibleSpendMode(request.getEligibleSpendMode())
-                .minimumSpend(request.getMinimumSpend())
-                .rewardValue(request.getRewardValue())
-                .maximumReward(request.getMaximumReward())
-                .priority(request.getPriority())
-                .isActive(request.getIsActive())
-                .build();
+
+        RewardRule rewardRule =
+                RewardRule.builder()
+
+                        .rewardProgram(
+                                rewardProgram)
+
+                        .rewardProfileScope(
+                                request.getRewardProfileScope())
+
+                        .merchantPattern(
+                                request.getMerchantPattern())
+
+                        .category(
+                                request.getCategory())
+
+                        .calculationType(
+                                request.getCalculationType())
+
+                        .rewardRate(
+                                request.getRewardRate())
+
+                        .spendUnit(
+                                request.getSpendUnit())
+
+                        .eligibleSpendMode(
+                                request.getEligibleSpendMode())
+
+                        .minimumSpend(
+                                request.getMinimumSpend())
+
+                        .rewardValue(
+                                request.getRewardValue())
+
+                        .maximumReward(
+                                request.getMaximumReward())
+
+                        .priority(
+                                request.getPriority())
+
+                        .isActive(
+                                request.getIsActive())
+
+                        .build();
+
 
         RewardRule savedRule =
-                rewardRuleRepository.save(rewardRule);
+                rewardRuleRepository.save(
+                        rewardRule);
+
 
         return toDTO(savedRule);
     }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -67,30 +108,41 @@ public class RewardRuleServiceImpl implements RewardRuleService {
             Long ruleId) {
 
         RewardRule rewardRule =
-                rewardRuleRepository.findById(ruleId)
+                rewardRuleRepository.findById(
+                                ruleId)
                         .orElseThrow(() ->
                                 new RewardRuleNotFoundException(
                                         ruleId));
 
+
         return toDTO(rewardRule);
     }
+
 
     @Override
     @Transactional(readOnly = true)
     public List<RewardRuleDTO> getRewardRulesByProgram(
             Long programId) {
 
-        if (!rewardProgramRepository.existsById(programId)) {
-            throw new RewardProgramNotFoundException(programId);
+        if (!rewardProgramRepository.existsById(
+                programId)) {
+
+            throw new RewardProgramNotFoundException(
+                    programId);
         }
+
 
         return rewardRuleRepository
                 .findByRewardProgramProgramIdOrderByPriorityDesc(
                         programId)
+
                 .stream()
+
                 .map(this::toDTO)
+
                 .collect(Collectors.toList());
     }
+
 
     @Override
     @Transactional
@@ -99,79 +151,149 @@ public class RewardRuleServiceImpl implements RewardRuleService {
             RewardRuleDTO request) {
 
         RewardRule rewardRule =
-                rewardRuleRepository.findById(ruleId)
+                rewardRuleRepository.findById(
+                                ruleId)
                         .orElseThrow(() ->
                                 new RewardRuleNotFoundException(
                                         ruleId));
 
+
         RewardProgram rewardProgram =
-                rewardProgramRepository.findById(request.getProgramId())
+                rewardProgramRepository.findById(
+                                request.getProgramId())
                         .orElseThrow(() ->
                                 new RewardProgramNotFoundException(
                                         request.getProgramId()));
 
-        rewardRule.setRewardProgram(rewardProgram);
-        rewardRule.setMerchantPattern(request.getMerchantPattern());
-        rewardRule.setCategory(request.getCategory());
-        rewardRule.setCalculationType(request.getCalculationType());
-        rewardRule.setRewardRate(request.getRewardRate());
-        rewardRule.setSpendUnit(request.getSpendUnit());
-        rewardRule.setEligibleSpendMode(request.getEligibleSpendMode());
-        rewardRule.setMinimumSpend(request.getMinimumSpend());
-        rewardRule.setRewardValue(request.getRewardValue());
-        rewardRule.setMaximumReward(request.getMaximumReward());
-        rewardRule.setPriority(request.getPriority());
-        rewardRule.setIsActive(request.getIsActive());
+
+        rewardRule.setRewardProgram(
+                rewardProgram);
+
+        rewardRule.setRewardProfileScope(
+                request.getRewardProfileScope());
+
+        rewardRule.setMerchantPattern(
+                request.getMerchantPattern());
+
+        rewardRule.setCategory(
+                request.getCategory());
+
+        rewardRule.setCalculationType(
+                request.getCalculationType());
+
+        rewardRule.setRewardRate(
+                request.getRewardRate());
+
+        rewardRule.setSpendUnit(
+                request.getSpendUnit());
+
+        rewardRule.setEligibleSpendMode(
+                request.getEligibleSpendMode());
+
+        rewardRule.setMinimumSpend(
+                request.getMinimumSpend());
+
+        rewardRule.setRewardValue(
+                request.getRewardValue());
+
+        rewardRule.setMaximumReward(
+                request.getMaximumReward());
+
+        rewardRule.setPriority(
+                request.getPriority());
+
+        rewardRule.setIsActive(
+                request.getIsActive());
+
 
         RewardRule updatedRule =
-                rewardRuleRepository.save(rewardRule);
+                rewardRuleRepository.save(
+                        rewardRule);
+
 
         return toDTO(updatedRule);
     }
 
+
     @Override
     @Transactional
-    public void deleteRewardRule(Long ruleId) {
+    public void deleteRewardRule(
+            Long ruleId) {
 
         RewardRule rewardRule =
-                rewardRuleRepository.findById(ruleId)
+                rewardRuleRepository.findById(
+                                ruleId)
                         .orElseThrow(() ->
                                 new RewardRuleNotFoundException(
                                         ruleId));
 
-        rewardRuleRepository.delete(rewardRule);
+
+        rewardRuleRepository.delete(
+                rewardRule);
     }
+
 
     private RewardRuleDTO toDTO(
             RewardRule rewardRule) {
 
         return RewardRuleDTO.builder()
-                .ruleId(rewardRule.getRuleId())
+
+                .ruleId(
+                        rewardRule.getRuleId())
+
                 .programId(
-                        rewardRule.getRewardProgram()
+                        rewardRule
+                                .getRewardProgram()
                                 .getProgramId())
+
+                .rewardProfileScope(
+                        rewardRule
+                                .getRewardProfileScope())
+
                 .merchantPattern(
-                        rewardRule.getMerchantPattern())
+                        rewardRule
+                                .getMerchantPattern())
+
                 .category(
-                        rewardRule.getCategory())
+                        rewardRule
+                                .getCategory())
+
                 .calculationType(
-                        rewardRule.getCalculationType())
+                        rewardRule
+                                .getCalculationType())
+
                 .rewardRate(
-                        rewardRule.getRewardRate())
+                        rewardRule
+                                .getRewardRate())
+
                 .spendUnit(
-                        rewardRule.getSpendUnit())
+                        rewardRule
+                                .getSpendUnit())
+
                 .eligibleSpendMode(
-                        rewardRule.getEligibleSpendMode())
+                        rewardRule
+                                .getEligibleSpendMode())
+
                 .minimumSpend(
-                        rewardRule.getMinimumSpend())
+                        rewardRule
+                                .getMinimumSpend())
+
                 .rewardValue(
-                        rewardRule.getRewardValue())
+                        rewardRule
+                                .getRewardValue())
+
                 .maximumReward(
-                        rewardRule.getMaximumReward())
+                        rewardRule
+                                .getMaximumReward())
+
                 .priority(
-                        rewardRule.getPriority())
+                        rewardRule
+                                .getPriority())
+
                 .isActive(
-                        rewardRule.getIsActive())
+                        rewardRule
+                                .getIsActive())
+
                 .build();
     }
 }

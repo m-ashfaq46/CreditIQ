@@ -1,5 +1,7 @@
 package com.creditiq.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +23,21 @@ public class StatementController {
 
         this.statementService = statementService;
         this.statementMapper = statementMapper;
+    }
+
+    @GetMapping("/card/{cardId}")
+    public ResponseEntity<List<StatementResponseDTO>> getStatementsByCardId(
+            @PathVariable Long cardId) {
+
+        List<CardStatement> statements =
+                statementService.getStatementsByCardId(cardId);
+
+        List<StatementResponseDTO> response =
+                statements.stream()
+                        .map(statementMapper::toResponseDTO)
+                        .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{statementId}/close")

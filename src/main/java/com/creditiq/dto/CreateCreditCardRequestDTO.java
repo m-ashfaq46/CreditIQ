@@ -2,6 +2,8 @@ package com.creditiq.dto;
 
 import java.math.BigDecimal;
 
+import com.creditiq.enums.RewardProfile;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,11 +27,17 @@ public class CreateCreditCardRequestDTO {
 
     private Long userId;
 
+    private Long rewardProgramId;
+
+    private RewardProfile rewardProfile;
+
+
     // ==========================
     // Credit Details
     // ==========================
 
     private BigDecimal totalLimit;
+
 
     // ==========================
     // Billing Cycle
@@ -39,6 +47,7 @@ public class CreateCreditCardRequestDTO {
 
     private Integer dueDate;
 
+
     // ==========================
     // Annual Fee Details
     // ==========================
@@ -46,5 +55,4 @@ public class CreateCreditCardRequestDTO {
     private BigDecimal annualFee;
 
     private BigDecimal feeWaiverTarget;
-
 }
