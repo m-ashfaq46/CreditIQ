@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 
 function TransactionTable({
-                              transactions,
+                              transactions = [],
                               detailed = false,
                           }) {
 
@@ -145,119 +145,186 @@ function TransactionTable({
                     ) : (
 
                         transactions.map(
-                            (transaction) => (
+                            (transaction, index) => {
 
-                                <tr
-                                    key={
-                                        transaction.id
-                                    }
-                                >
+                                /*
+                                 * Some transaction records may not
+                                 * contain a type. Never allow that
+                                 * to crash the entire Dashboard.
+                                 */
+                                const transactionType =
+                                    transaction.type || ''
 
-                                    <td>
-                                        {
-                                            transaction.date
+                                const transactionTypeClass =
+                                    transactionType
+                                        .toLowerCase()
+
+
+                                return (
+
+                                    <tr
+                                        key={
+                                            transaction.id ||
+                                            transaction.transactionId ||
+                                            `${transaction.cardId}-${transaction.date}-${index}`
                                         }
-                                    </td>
+                                    >
 
-
-                                    <td className="merchant-name">
-
-                                        {
-                                            transaction.merchant
-                                        }
-
-                                    </td>
-
-
-                                    {detailed && (
+                                        {/* ==========================
+                                            Date
+                                        ========================== */}
 
                                         <td>
 
                                             {
-                                                transaction.cardName ||
-                                                `Card ${transaction.cardId}`
+                                                transaction.date ||
+                                                transaction.transactionDate ||
+                                                '-'
                                             }
 
                                         </td>
 
-                                    )}
 
+                                        {/* ==========================
+                                            Merchant
+                                        ========================== */}
 
-                                    <td>
-
-                                        {
-                                            transaction.category
-                                        }
-
-                                    </td>
-
-
-                                    <td>
-
-                                        <span
-                                            className={`transaction-type ${transaction.type.toLowerCase()}`}
-                                        >
+                                        <td className="merchant-name">
 
                                             {
-                                                transaction.type
+                                                transaction.merchant ||
+                                                transaction.merchantName ||
+                                                '-'
                                             }
 
-                                        </span>
-
-                                    </td>
+                                        </td>
 
 
-                                    <td className="transaction-amount">
+                                        {/* ==========================
+                                            Card
+                                        ========================== */}
 
-                                        ₹
-                                        {Number(
-                                            transaction.amount
-                                        ).toLocaleString(
-                                            'en-IN',
-                                            {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2,
-                                            }
-                                        )}
+                                        {detailed && (
 
-                                    </td>
-
-
-                                    {detailed && (
-
-                                        <td className="transaction-rewards">
-
-                                            <strong>
+                                            <td>
 
                                                 {
-                                                    transaction.rewardQuantity
+                                                    transaction.cardName ||
+                                                    `Card ${transaction.cardId}`
                                                 }
 
-                                            </strong>
+                                            </td>
+
+                                        )}
 
 
-                                            <span>
+                                        {/* ==========================
+                                            Category
+                                        ========================== */}
 
-                                                ₹
-                                                {Number(
-                                                    transaction.rewardValue || 0
-                                                ).toLocaleString(
-                                                    'en-IN',
-                                                    {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2,
-                                                    }
-                                                )}
+                                        <td>
 
-                                            </span>
+                                            {
+                                                transaction.category ||
+                                                '-'
+                                            }
 
                                         </td>
 
-                                    )}
 
-                                </tr>
+                                        {/* ==========================
+                                            Transaction Type
+                                        ========================== */}
 
-                            )
+                                        <td>
+
+                                            {transactionType ? (
+
+                                                <span
+                                                    className={`transaction-type ${transactionTypeClass}`}
+                                                >
+
+                                                    {
+                                                        transactionType
+                                                    }
+
+                                                </span>
+
+                                            ) : (
+
+                                                <span
+                                                    className="transaction-type"
+                                                >
+                                                    -
+                                                </span>
+
+                                            )}
+
+                                        </td>
+
+
+                                        {/* ==========================
+                                            Amount
+                                        ========================== */}
+
+                                        <td className="transaction-amount">
+
+                                            ₹
+                                            {Number(
+                                                transaction.amount || 0
+                                            ).toLocaleString(
+                                                'en-IN',
+                                                {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                }
+                                            )}
+
+                                        </td>
+
+
+                                        {/* ==========================
+                                            Rewards
+                                        ========================== */}
+
+                                        {detailed && (
+
+                                            <td className="transaction-rewards">
+
+                                                <strong>
+
+                                                    {
+                                                        transaction.rewardQuantity ??
+                                                        0
+                                                    }
+
+                                                </strong>
+
+
+                                                <span>
+
+                                                    ₹
+                                                    {Number(
+                                                        transaction.rewardValue || 0
+                                                    ).toLocaleString(
+                                                        'en-IN',
+                                                        {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2,
+                                                        }
+                                                    )}
+
+                                                </span>
+
+                                            </td>
+
+                                        )}
+
+                                    </tr>
+
+                                )
+
+                            }
                         )
 
                     )}

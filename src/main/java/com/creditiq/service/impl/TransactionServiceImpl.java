@@ -65,6 +65,12 @@ public class TransactionServiceImpl
     public TransactionResponseDTO createTransaction(
             CreateTransactionRequestDTO request) {
 
+        /*
+         * ======================================================
+         * FIND CREDIT CARD
+         * ======================================================
+         */
+
         CreditCard creditCard =
                 creditCardRepository.findById(
                                 request.getCardId())
@@ -74,7 +80,11 @@ public class TransactionServiceImpl
 
 
         /*
-         * PAYMENT transactions are handled separately
+         * ======================================================
+         * PAYMENT TRANSACTIONS
+         * ======================================================
+         *
+         * Payment transactions are handled separately
          * through CardPayment / PaymentService.
          */
 
@@ -85,6 +95,12 @@ public class TransactionServiceImpl
                     "Payment transactions must be processed through the payment endpoint.");
         }
 
+
+        /*
+         * ======================================================
+         * CREATE TRANSACTION ENTITY
+         * ======================================================
+         */
 
         CardTransaction transaction =
                 transactionMapper.toEntity(
@@ -112,6 +128,12 @@ public class TransactionServiceImpl
          * RewardProfile
          *      ↓
          * RewardRule
+         *
+         * RewardResult contains:
+         *
+         * rewardQuantity
+         * rewardMonetaryValue
+         * rewardMode
          */
 
         if (request.getTransactionType() ==
@@ -127,20 +149,54 @@ public class TransactionServiceImpl
                             request.getAmount());
 
 
+            /*
+             * Store reward quantity earned
+             * by this transaction.
+             */
+
             transaction.setRewardQuantity(
                     rewardResult.getRewardQuantity());
 
 
+            /*
+             * Store the actual monetary value
+             * of the reward.
+             *
+             * This value comes from the reward rule
+             * and is NOT based on a universal
+             * points-to-rupee conversion.
+             */
+
             transaction.setRewardMonetaryValue(
                     rewardResult.getRewardMonetaryValue());
 
+
+            /*
+             * Store the reward currency/mode.
+             *
+             * Examples:
+             *
+             * CASHBACK
+             * REWARD_POINTS
+             * NOVIO_COINS
+             */
+
+            transaction.setRewardMode(
+                    rewardResult.getRewardMode());
+
+
+            /*
+             * Mark the transaction as reward eligible.
+             */
 
             transaction.setRewardEligible(
                     true);
 
 
             /*
-             * Update accumulated reward quantity.
+             * ==================================================
+             * UPDATE ACCUMULATED REWARD QUANTITY
+             * ==================================================
              */
 
             creditCard.setRewardQuantityBalance(
@@ -151,7 +207,9 @@ public class TransactionServiceImpl
 
 
             /*
-             * Update accumulated monetary reward value.
+             * ==================================================
+             * UPDATE ACCUMULATED MONETARY REWARD VALUE
+             * ==================================================
              */
 
             creditCard.setRewardValueBalance(
@@ -163,12 +221,27 @@ public class TransactionServiceImpl
 
         else {
 
+            /*
+             * ==================================================
+             * NON-REWARD TRANSACTION
+             * ==================================================
+             */
+
             transaction.setRewardQuantity(
                     BigDecimal.ZERO);
 
 
             transaction.setRewardMonetaryValue(
                     BigDecimal.ZERO);
+
+
+            /*
+             * Non-reward transactions do not have
+             * a reward currency.
+             */
+
+            transaction.setRewardMode(
+                    null);
 
 
             transaction.setRewardEligible(
@@ -188,17 +261,29 @@ public class TransactionServiceImpl
             case FEE:
             case CASH_WITHDRAWAL:
 
+                /*
+                 * Reduce available credit.
+                 */
+
                 creditCard.setAvailableLimit(
                         creditCard.getAvailableLimit()
                                 .subtract(
                                         request.getAmount()));
 
 
+                /*
+                 * Increase current spend.
+                 */
+
                 creditCard.setCurrentSpend(
                         creditCard.getCurrentSpend()
                                 .add(
                                         request.getAmount()));
 
+
+                /*
+                 * Increase unbilled amount.
+                 */
 
                 creditCard.setUnbilledAmount(
                         creditCard.getUnbilledAmount()
@@ -211,17 +296,29 @@ public class TransactionServiceImpl
             case REFUND:
             case REVERSAL:
 
+                /*
+                 * Restore available credit.
+                 */
+
                 creditCard.setAvailableLimit(
                         creditCard.getAvailableLimit()
                                 .add(
                                         request.getAmount()));
 
 
+                /*
+                 * Reduce current spend.
+                 */
+
                 creditCard.setCurrentSpend(
                         creditCard.getCurrentSpend()
                                 .subtract(
                                         request.getAmount()));
 
+
+                /*
+                 * Reduce unbilled amount.
+                 */
 
                 creditCard.setUnbilledAmount(
                         creditCard.getUnbilledAmount()
@@ -234,12 +331,20 @@ public class TransactionServiceImpl
             case PAYMENT:
 
                 /*
-                 * Already handled above.
+                 * PAYMENT transactions are already
+                 * rejected above and are handled through
+                 * the payment endpoint.
                  */
 
                 break;
         }
 
+
+        /*
+         * ======================================================
+         * SAVE CREDIT CARD
+         * ======================================================
+         */
 
         creditCardRepository.save(
                 creditCard);
@@ -270,6 +375,12 @@ public class TransactionServiceImpl
                 transactionRepository.save(
                         transaction);
 
+
+        /*
+         * ======================================================
+         * RETURN RESPONSE
+         * ======================================================
+         */
 
         return transactionMapper.toResponseDTO(
                 savedTransaction);

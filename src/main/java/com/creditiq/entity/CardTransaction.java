@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import com.creditiq.enums.RewardMode;
 import com.creditiq.enums.TransactionCategory;
 import com.creditiq.enums.TransactionType;
 
@@ -46,6 +47,7 @@ public class CardTransaction {
     @Column(name = "transaction_id")
     private Long transactionId;
 
+
     // ==========================
     // Relationships
     // ==========================
@@ -57,6 +59,7 @@ public class CardTransaction {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "statement_id", nullable = true)
     private CardStatement cardStatement;
+
 
     // ==========================
     // Business Fields
@@ -72,31 +75,60 @@ public class CardTransaction {
     @Column(name = "category", nullable = false)
     private TransactionCategory category;
 
-    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
+    @Column(
+            name = "amount",
+            nullable = false,
+            precision = 12,
+            scale = 2)
     private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "transaction_type", nullable = false)
     private TransactionType transactionType;
 
-    @Column(name = "reward_quantity", precision = 12, scale = 2)
+
+    // ==========================
+    // Reward Details
+    // ==========================
+
+    @Column(
+            name = "reward_quantity",
+            precision = 12,
+            scale = 2)
     private BigDecimal rewardQuantity;
 
-    @Column(name = "reward_monetary_value", precision = 12, scale = 2)
+    @Column(
+            name = "reward_monetary_value",
+            precision = 12,
+            scale = 2)
     private BigDecimal rewardMonetaryValue;
+
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "reward_mode",
+            length = 30)
+    private RewardMode rewardMode;
 
     @Column(name = "is_reward_eligible")
     private Boolean rewardEligible;
 
+
+    // ==========================
+    // Other Details
+    // ==========================
+
     @Column(name = "remarks", length = 255)
     private String remarks;
+
 
     // ==========================
     // Audit Field
     // ==========================
 
     @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
+    @Column(
+            name = "created_at",
+            updatable = false)
     private LocalDateTime createdAt;
 
 }

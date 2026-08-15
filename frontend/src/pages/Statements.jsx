@@ -3,7 +3,9 @@ import StatementCard from '../components/StatementCard'
 import AddPaymentForm from '../components/AddPaymentForm'
 import api from '../api/api'
 
+
 function Statements() {
+
     const [showPaymentForm, setShowPaymentForm] =
         useState(false)
 
@@ -18,6 +20,7 @@ function Statements() {
 
     const [error, setError] =
         useState('')
+
 
     // ==========================
     // View Transactions State
@@ -38,12 +41,14 @@ function Statements() {
     const [transactionsError, setTransactionsError] =
         useState('')
 
+
     /*
      * Temporary user ID.
      *
      * Later this will come from
      * the authenticated user.
      */
+
     const userId = 1
 
 
@@ -58,21 +63,26 @@ function Statements() {
             setLoading(true)
             setError('')
 
+
             /*
              * Get all cards belonging
              * to the current user.
              */
+
             const cardsResponse =
                 await api.get(
                     `/cards/user/${userId}`
                 )
 
+
             const cards =
-                cardsResponse.data
+                cardsResponse.data || []
+
 
             /*
              * Get statements for every card.
              */
+
             const statementResponses =
                 await Promise.all(
                     cards.map((card) =>
@@ -82,19 +92,24 @@ function Statements() {
                     )
                 )
 
+
             /*
              * Combine all statement responses.
              */
+
             const allStatements =
                 statementResponses.flatMap(
                     (response) =>
-                        response.data
+                        response.data || []
                 )
+
 
             /*
              * Create card lookup.
              */
+
             const cardMap = new Map()
+
 
             cards.forEach((card) => {
 
@@ -105,11 +120,13 @@ function Statements() {
 
             })
 
+
             /*
              * Convert backend statements
              * into the format expected
              * by StatementCard.
              */
+
             const formattedStatements =
                 allStatements.map(
                     (statement) => {
@@ -118,6 +135,7 @@ function Statements() {
                             cardMap.get(
                                 statement.cardId
                             )
+
 
                         return {
 
@@ -159,10 +177,14 @@ function Statements() {
                                 ),
 
                             totalAmount:
-                            statement.billedAmount,
+                                Number(
+                                    statement.billedAmount || 0
+                                ),
 
                             paidAmount:
-                            statement.amountPaid,
+                                Number(
+                                    statement.amountPaid || 0
+                                ),
 
                             paymentStatus:
                                 statement.paymentStatus ===
@@ -173,13 +195,16 @@ function Statements() {
                             status:
                             statement.statementStatus,
                         }
+
                     }
                 )
+
 
             /*
              * Sort statements:
              * newest billing period first.
              */
+
             formattedStatements.sort(
                 (a, b) => {
 
@@ -190,12 +215,14 @@ function Statements() {
                                 a.statementId
                         )
 
+
                     const statementB =
                         allStatements.find(
                             (statement) =>
                                 statement.statementId ===
                                 b.statementId
                         )
+
 
                     if (
                         statementA.billingYear !==
@@ -209,12 +236,15 @@ function Statements() {
 
                     }
 
+
                     return (
                         statementB.billingMonth -
                         statementA.billingMonth
                     )
+
                 }
             )
+
 
             setStatements(
                 formattedStatements
@@ -227,6 +257,7 @@ function Statements() {
                 error
             )
 
+
             setError(
                 'Unable to load statements. Please make sure the backend is running.'
             )
@@ -236,6 +267,7 @@ function Statements() {
             setLoading(false)
 
         }
+
     }
 
 
@@ -289,17 +321,20 @@ function Statements() {
                 `Are you sure you want to close Statement #${statementId}?`
             )
 
+
         if (!confirmed) {
 
             return
 
         }
 
+
         try {
 
             await api.post(
                 `/statements/${statementId}/close`
             )
+
 
             await fetchStatements()
 
@@ -310,13 +345,16 @@ function Statements() {
                 error
             )
 
+
             const message =
                 error.response?.data?.message ||
                 'Unable to close statement.'
 
+
             alert(message)
 
         }
+
     }
 
 
@@ -332,6 +370,7 @@ function Statements() {
          * Find the statement that
          * the user clicked.
          */
+
         const statement =
             statements.find(
                 (item) =>
@@ -339,15 +378,18 @@ function Statements() {
                     statementId
             )
 
+
         if (!statement) {
 
             return
 
         }
 
+
         setSelectedStatement(
             statement
         )
+
 
         setTransactions([])
 
@@ -357,12 +399,14 @@ function Statements() {
 
         setTransactionsLoading(true)
 
+
         try {
 
             const response =
                 await api.get(
                     `/transactions/statement/${statementId}`
                 )
+
 
             /*
              * Sort transactions:
@@ -372,6 +416,7 @@ function Statements() {
              * the same date, createdAt
              * is used as the secondary sort.
              */
+
             const sortedTransactions =
                 [...response.data].sort(
                     (a, b) => {
@@ -384,6 +429,7 @@ function Statements() {
                                 a.transactionDate
                             )
 
+
                         if (
                             dateDifference !== 0
                         ) {
@@ -391,6 +437,7 @@ function Statements() {
                             return dateDifference
 
                         }
+
 
                         return (
                             new Date(
@@ -400,8 +447,10 @@ function Statements() {
                                 a.createdAt
                             )
                         )
+
                     }
                 )
+
 
             setTransactions(
                 sortedTransactions
@@ -414,9 +463,11 @@ function Statements() {
                 error
             )
 
+
             const message =
                 error.response?.data?.message ||
                 'Unable to load transactions.'
+
 
             setTransactionsError(
                 message
@@ -427,6 +478,7 @@ function Statements() {
             setTransactionsLoading(false)
 
         }
+
     }
 
 
@@ -472,7 +524,6 @@ function Statements() {
             {showPaymentForm && (
 
                 <AddPaymentForm
-
                     statements={
                         statements
                     }
@@ -494,7 +545,6 @@ function Statements() {
 
                         }
                     }
-
                 />
 
             )}
@@ -608,6 +658,7 @@ function Statements() {
                                     Statement Transactions
                                 </h3>
 
+
                                 {selectedStatement && (
 
                                     <p>
@@ -703,6 +754,7 @@ function Statements() {
                                                 transaction.transactionType ===
                                                 'REFUND'
 
+
                                             const formattedDate =
                                                 new Date(
                                                     transaction.transactionDate
@@ -714,6 +766,7 @@ function Statements() {
                                                         year: 'numeric',
                                                     }
                                                 )
+
 
                                             return (
 
@@ -759,11 +812,13 @@ function Statements() {
                                                     <div>
 
                                                         <span
-                                                            className={`transaction-type ${
-                                                                isRefund
-                                                                    ? 'refund'
-                                                                    : 'purchase'
-                                                            }`}
+                                                            className={
+                                                                `transaction-type ${
+                                                                    isRefund
+                                                                        ? 'refund'
+                                                                        : 'purchase'
+                                                                }`
+                                                            }
                                                         >
 
                                                             {
@@ -820,6 +875,8 @@ function Statements() {
         </div>
 
     )
+
 }
+
 
 export default Statements

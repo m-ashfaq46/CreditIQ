@@ -6,400 +6,374 @@ import CreditUtilizationCard from '../components/CreditUtilizationCard'
 import RewardSummaryCard from '../components/RewardSummaryCard'
 import TransactionTable from '../components/TransactionTable'
 
+
 function Dashboard() {
 
-    const [summary, setSummary] =
-        useState(null)
+    const [summary, setSummary] = useState(null)
 
-    const [recentTransactions, setRecentTransactions] =
-        useState([])
+    const [transactions, setTransactions] = useState([])
 
-    const [loading, setLoading] =
-        useState(true)
+    const [loading, setLoading] = useState(true)
 
-    const [error, setError] =
-        useState('')
+    const [error, setError] = useState('')
 
-    /*
-     * Temporary user ID.
-     *
-     * Later this will come from
-     * the logged-in user.
-     */
-    const userId = 1
-
-
-    // ==========================
-    // Fetch Dashboard Data
-    // ==========================
 
     useEffect(() => {
 
-        async function fetchDashboardData() {
-
-            try {
-
-                setLoading(true)
-                setError('')
-
-
-                // ==========================
-                // 1. Dashboard Summary
-                // ==========================
-
-                const summaryResponse =
-                    await api.get(
-                        '/dashboard/summary'
-                    )
-
-                setSummary(
-                    summaryResponse.data
-                )
-
-
-                // ==========================
-                // 2. User's Credit Cards
-                // ==========================
-
-                const cardsResponse =
-                    await api.get(
-                        `/cards/user/${userId}`
-                    )
-
-                const cards =
-                    cardsResponse.data
-
-
-                // ==========================
-                // 3. Transactions
-                // ==========================
-
-                const transactionResponses =
-                    await Promise.all(
-                        cards.map((card) =>
-                            api.get(
-                                `/transactions/card/${card.cardId}`
-                            )
-                        )
-                    )
-
-
-                // ==========================
-                // 4. Combine Transactions
-                // ==========================
-
-                const allTransactions =
-                    transactionResponses.flatMap(
-                        (response) =>
-                            response.data
-                    )
-
-
-                // ==========================
-                // 5. Sort Newest First
-                // ==========================
-
-                allTransactions.sort(
-                    (a, b) => {
-
-                        const dateDifference =
-                            new Date(
-                                b.transactionDate
-                            ) -
-                            new Date(
-                                a.transactionDate
-                            )
-
-                        if (
-                            dateDifference !== 0
-                        ) {
-
-                            return dateDifference
-
-                        }
-
-                        return (
-                            new Date(
-                                b.createdAt
-                            ) -
-                            new Date(
-                                a.createdAt
-                            )
-                        )
-                    }
-                )
-
-
-                // ==========================
-                // 6. Latest 5 Transactions
-                // ==========================
-
-                const latestTransactions =
-                    allTransactions
-                        .slice(0, 5)
-                        .map(
-                            (transaction) => ({
-
-                                id:
-                                transaction.transactionId,
-
-                                date:
-                                    new Date(
-                                        transaction.transactionDate
-                                    ).toLocaleDateString(
-                                        'en-GB',
-                                        {
-                                            day: '2-digit',
-                                            month: 'short',
-                                            year: 'numeric',
-                                        }
-                                    ),
-
-                                merchant:
-                                transaction.merchantName,
-
-                                category:
-                                transaction.category,
-
-                                type:
-                                transaction.transactionType,
-
-                                amount:
-                                transaction.amount,
-
-                            })
-                        )
-
-
-                setRecentTransactions(
-                    latestTransactions
-                )
-
-            } catch (error) {
-
-                console.error(
-                    'Failed to load dashboard:',
-                    error
-                )
-
-                setError(
-                    error.response?.data?.message ||
-                    'Unable to load dashboard data. Please make sure the backend is running.'
-                )
-
-            } finally {
-
-                setLoading(false)
-
-            }
-        }
-
-        fetchDashboardData()
+        loadDashboard()
 
     }, [])
 
 
-    // ==========================
-    // Currency Formatter
-    // ==========================
+    async function loadDashboard() {
 
-    function formatCurrency(amount) {
+        try {
 
-        return `₹${Number(
-            amount || 0
-        ).toLocaleString(
-            'en-IN',
-            {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-            }
-        )}`
+            setLoading(true)
+
+            setError('')
+
+
+            const summaryResponse =
+                await api.get(
+                    '/dashboard/summary'
+                )
+
+
+            setSummary(
+                summaryResponse.data
+            )
+
+
+            /*
+             * Load all cards so that we can
+             * retrieve their recent transactions.
+             */
+            const cardsResponse =
+                await api.get(
+                    '/cards/user/1'
+                )
+
+
+            const cards =
+                cardsResponse.data || []
+
+
+            /*
+             * Fetch transactions for every card.
+             */
+            const transactionResponses =
+                await Promise.all(
+                    cards.map(async (card) => {
+
+                        try {
+
+                            const response =
+                                await api.get(
+                                    `/transactions/card/${card.cardId}`
+                                )
+
+                            return response.data || []
+
+                        } catch (error) {
+
+                            console.error(
+                                `Failed to load transactions for card ${card.cardId}:`,
+                                error
+                            )
+
+                            return []
+                        }
+
+                    })
+                )
+
+
+            /*
+             * Flatten all transactions into
+             * a single array.
+             */
+            const allTransactions =
+                transactionResponses.flat()
+
+
+            /*
+             * Sort newest transactions first.
+             */
+            allTransactions.sort(
+                (a, b) =>
+                    new Date(b.transactionDate) -
+                    new Date(a.transactionDate)
+            )
+
+
+            /*
+             * Show only the five most recent
+             * transactions on the Dashboard.
+             */
+            setTransactions(
+                allTransactions.slice(0, 5)
+            )
+
+
+        } catch (error) {
+
+            console.error(
+                'Failed to load dashboard:',
+                error
+            )
+
+            setError(
+                error.response?.data?.message ||
+                'Unable to load dashboard data.'
+            )
+
+        } finally {
+
+            setLoading(false)
+
+        }
+    }
+
+
+    if (loading) {
+
+        return (
+            <div className="page-container">
+
+                <div className="dashboard-card">
+
+                    <p>
+                        Loading dashboard...
+                    </p>
+
+                </div>
+
+            </div>
+        )
+    }
+
+
+    if (error) {
+
+        return (
+            <div className="page-container">
+
+                <div className="dashboard-card">
+
+                    <p className="form-error">
+                        {error}
+                    </p>
+
+                </div>
+
+            </div>
+        )
+    }
+
+
+    if (!summary) {
+
+        return (
+            <div className="page-container">
+
+                <div className="dashboard-card">
+
+                    <p>
+                        No dashboard data available.
+                    </p>
+
+                </div>
+
+            </div>
+        )
     }
 
 
     return (
 
-        <div className="dashboard">
+        <div className="page-container">
 
+            {/* =========================================
+                Page Header
+            ========================================= */}
 
-            {/* ==========================
-                Heading
-            ========================== */}
+            <div className="page-header">
 
-            <div className="dashboard-heading">
+                <div>
 
-                <h2>
-                    Overview
-                </h2>
+                    <h2>
+                        Dashboard
+                    </h2>
 
-                <p>
-                    Here's a summary of your credit card portfolio.
-                </p>
+                    <p>
+                        Overview of your credit card portfolio.
+                    </p>
+
+                </div>
 
             </div>
 
 
-            {/* ==========================
-                Loading
-            ========================== */}
+            {/* =========================================
+                Portfolio Summary
+            ========================================= */}
 
-            {loading && (
+            <div className="dashboard-grid">
 
-                <div className="dashboard-loading">
+                <SummaryCard
+                    title="Total Credit Cards"
+                    value={
+                        summary.totalCards
+                    }
+                />
 
-                    Loading dashboard...
-
-                </div>
-
-            )}
-
-
-            {/* ==========================
-                Error
-            ========================== */}
-
-            {error && (
-
-                <div className="form-error">
-
-                    {error}
-
-                </div>
-
-            )}
-
-
-            {/* ==========================
-                Summary Cards
-            ========================== */}
-
-            {summary && (
-
-                <>
-
-                    <div className="summary-grid">
-
-
-                        <SummaryCard
-                            title="Total Credit Cards"
-                            value={
-                                summary.totalCards
+                <SummaryCard
+                    title="Total Credit Limit"
+                    value={
+                        `₹${Number(
+                            summary.totalCreditLimit || 0
+                        ).toLocaleString(
+                            'en-IN',
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
                             }
-                            description="Cards in your portfolio"
-                        />
+                        )}`
+                    }
+                />
 
-
-                        <SummaryCard
-                            title="Total Credit Limit"
-                            value={formatCurrency(
-                                summary.totalCreditLimit
-                            )}
-                            description="Combined credit limit"
-                        />
-
-
-                        <SummaryCard
-                            title="Available Credit"
-                            value={formatCurrency(
-                                summary.availableCreditLimit
-                            )}
-                            description="Currently available"
-                        />
-
-
-                        <SummaryCard
-                            title="Current Spend"
-                            value={formatCurrency(
-                                summary.totalCurrentSpend
-                            )}
-                            description="Current portfolio spend"
-                        />
-
-
-                        <SummaryCard
-                            title="Total Outstanding"
-                            value={formatCurrency(
-                                summary.totalOutstanding
-                            )}
-                            description="Amount currently owed"
-                        />
-
-
-                        <SummaryCard
-                            title="Total Unbilled"
-                            value={formatCurrency(
-                                summary.totalUnbilled
-                            )}
-                            description="Transactions not yet billed"
-                        />
-
-
-                        <SummaryCard
-                            title="Active Statements"
-                            value={
-                                summary.activeStatements
+                <SummaryCard
+                    title="Available Credit"
+                    value={
+                        `₹${Number(
+                            summary.availableCreditLimit || 0
+                        ).toLocaleString(
+                            'en-IN',
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
                             }
-                            description="Currently open statements"
-                        />
+                        )}`
+                    }
+                />
 
-
-                    </div>
-
-
-                    {/* ==========================
-                        Utilization + Rewards
-                    ========================== */}
-
-                    <div className="dashboard-grid">
-
-
-                        <CreditUtilizationCard
-
-                            totalLimit={
-                                summary.totalCreditLimit
+                <SummaryCard
+                    title="Current Spend"
+                    value={
+                        `₹${Number(
+                            summary.totalCurrentSpend || 0
+                        ).toLocaleString(
+                            'en-IN',
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
                             }
+                        )}`
+                    }
+                />
 
-                            availableLimit={
-                                summary.availableCreditLimit
+                <SummaryCard
+                    title="Total Outstanding"
+                    value={
+                        `₹${Number(
+                            summary.totalOutstanding || 0
+                        ).toLocaleString(
+                            'en-IN',
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
                             }
+                        )}`
+                    }
+                />
 
-                        />
-
-
-                        <RewardSummaryCard
-
-                            rewardQuantity={
-                                summary.totalRewardQuantity
+                <SummaryCard
+                    title="Total Unbilled"
+                    value={
+                        `₹${Number(
+                            summary.totalUnbilled || 0
+                        ).toLocaleString(
+                            'en-IN',
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
                             }
+                        )}`
+                    }
+                />
 
-                            rewardValue={
-                                summary.totalRewardValue
-                            }
+                <SummaryCard
+                    title="Active Statements"
+                    value={
+                        summary.activeStatements
+                    }
+                />
 
-                        />
-
-
-                    </div>
-
-                </>
-
-            )}
+            </div>
 
 
-            {/* ==========================
+            {/* =========================================
+                Utilization + Rewards
+            ========================================= */}
+
+            <div className="dashboard-two-column">
+
+                <CreditUtilizationCard
+                    totalLimit={
+                        summary.totalCreditLimit
+                    }
+                    availableLimit={
+                        summary.availableCreditLimit
+                    }
+                />
+
+                <RewardSummaryCard
+                    rewardBalances={
+                        summary.rewardBalances
+                    }
+                    rewardValue={
+                        summary.totalRewardValue
+                    }
+                />
+
+            </div>
+
+
+            {/* =========================================
                 Recent Transactions
-            ========================== */}
+            ========================================= */}
 
-            <TransactionTable
-                transactions={
-                    recentTransactions
-                }
-            />
+            <div className="dashboard-card">
 
+                <div className="dashboard-card-header">
+
+                    <div>
+
+                        <p className="dashboard-card-label">
+                            Activity
+                        </p>
+
+                        <h3>
+                            Recent Transactions
+                        </h3>
+
+                    </div>
+
+                </div>
+
+
+                <TransactionTable
+                    transactions={
+                        transactions
+                    }
+                />
+
+            </div>
 
         </div>
-
     )
 }
+
 
 export default Dashboard

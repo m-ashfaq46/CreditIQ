@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.creditiq.enums.RewardMode;
 import com.creditiq.enums.TransactionCategory;
 import com.creditiq.enums.TransactionType;
 
@@ -34,11 +35,23 @@ public class TransactionResponseDTO {
 
     private TransactionCategory category;
 
+
+    // ==========================
+    // Reward Details
+    // ==========================
+
+    private RewardMode rewardMode;
+
     private BigDecimal rewardQuantity;
 
     private BigDecimal rewardMonetaryValue;
 
     private Boolean rewardEligible;
+
+
+    // ==========================
+    // Other Details
+    // ==========================
 
     private String remarks;
 

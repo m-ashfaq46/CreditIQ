@@ -1,6 +1,9 @@
 package com.creditiq.dto;
 
 import java.math.BigDecimal;
+import java.util.Map;
+
+import com.creditiq.enums.RewardMode;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -21,10 +24,11 @@ public class DashboardSummaryDTO {
 
     private BigDecimal totalRewardValue;
 
+    private Map<RewardMode, RewardBalanceDTO> rewardBalances;
+
     private BigDecimal totalOutstanding;
 
     private BigDecimal totalUnbilled;
 
     private Integer activeStatements;
-
 }

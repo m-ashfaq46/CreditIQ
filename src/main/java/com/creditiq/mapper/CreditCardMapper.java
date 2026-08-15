@@ -36,22 +36,78 @@ public class CreditCardMapper {
             CreditCard creditCard) {
 
         return CreditCardResponseDTO.builder()
-                .cardId(creditCard.getCardId())
-                .bankName(creditCard.getBankName())
-                .cardName(creditCard.getCardName())
-                .rewardProfile(creditCard.getRewardProfile())
-                .totalLimit(creditCard.getTotalLimit())
-                .availableLimit(creditCard.getAvailableLimit())
+
+                // ==========================
+                // Card Information
+                // ==========================
+
+                .cardId(
+                        creditCard.getCardId())
+
+                .bankName(
+                        creditCard.getBankName())
+
+                .cardName(
+                        creditCard.getCardName())
+
+
+                // ==========================
+                // Reward Configuration
+                // ==========================
+
+                .rewardProfile(
+                        creditCard.getRewardProfile())
+
+                .rewardMode(
+                        creditCard.getRewardProgram() != null
+                                ? creditCard
+                                .getRewardProgram()
+                                .getRewardMode()
+                                : null)
+
+
+                // ==========================
+                // Credit Details
+                // ==========================
+
+                .totalLimit(
+                        creditCard.getTotalLimit())
+
+                .availableLimit(
+                        creditCard.getAvailableLimit())
+
+
+                // ==========================
+                // Reward Details
+                // ==========================
+
                 .rewardQuantityBalance(
-                        creditCard.getRewardQuantityBalance())
+                        creditCard
+                                .getRewardQuantityBalance())
+
                 .rewardValueBalance(
-                        creditCard.getRewardValueBalance())
+                        creditCard
+                                .getRewardValueBalance())
+
+
+                // ==========================
+                // Billing Details
+                // ==========================
+
                 .statementDate(
                         creditCard.getStatementDate())
+
                 .dueDate(
                         creditCard.getDueDate())
+
+
+                // ==========================
+                // Audit Field
+                // ==========================
+
                 .createdAt(
                         creditCard.getCreatedAt())
+
                 .build();
     }
 }

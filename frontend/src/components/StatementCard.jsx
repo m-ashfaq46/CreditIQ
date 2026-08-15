@@ -1,5 +1,6 @@
 import StatementActions from './StatementActions'
 
+
 function StatementCard({
                            statementId,
                            cardName,
@@ -13,15 +14,65 @@ function StatementCard({
                            onMakePayment,
                            onCloseStatement,
                        }) {
+
     const outstandingAmount =
-        totalAmount - paidAmount
+        Number(totalAmount || 0) -
+        Number(paidAmount || 0)
+
+
+    function formatCurrency(value) {
+
+        return Number(value || 0).toLocaleString(
+            'en-IN',
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            }
+        )
+
+    }
+
+
+    const normalizedPaymentStatus =
+        String(
+            paymentStatus || ''
+        ).toLowerCase()
+
+
+    const normalizedStatementStatus =
+        String(
+            status || ''
+        ).toLowerCase()
+
+
+    const isUnpaid =
+        normalizedPaymentStatus === 'unpaid'
+
+
+    const isPartial =
+        normalizedPaymentStatus === 'partial'
+
 
     return (
-        <div className="statement-card">
+
+        <div
+            className={
+                `statement-card ${
+                    isUnpaid
+                        ? 'statement-card-unpaid'
+                        : ''
+                }`
+            }
+        >
+
+            {/* ==========================
+                Header
+            ========================== */}
 
             <div className="statement-card-header">
 
-                <div>
+                <div className="statement-card-title">
+
                     <p className="statement-card-label">
                         {cardName}
                     </p>
@@ -29,19 +80,29 @@ function StatementCard({
                     <h3>
                         Credit Card Statement
                     </h3>
+
                 </div>
 
+
                 <span
-                    className={`statement-status ${status.toLowerCase()}`}
+                    className={
+                        `statement-status ${normalizedStatementStatus}`
+                    }
                 >
                     {status}
                 </span>
 
             </div>
 
+
+            {/* ==========================
+                Statement Period
+            ========================== */}
+
             <div className="statement-period">
 
                 <div>
+
                     <span>
                         Statement date
                     </span>
@@ -49,74 +110,95 @@ function StatementCard({
                     <strong>
                         {statementDate}
                     </strong>
+
                 </div>
 
+
                 <div>
+
                     <span>
                         Due date
                     </span>
 
-                    <strong>
+                    <strong
+                        className={
+                            isUnpaid
+                                ? 'statement-due-date-warning'
+                                : ''
+                        }
+                    >
                         {dueDate}
                     </strong>
+
                 </div>
 
             </div>
 
+
+            {/* ==========================
+                Statement Amounts
+            ========================== */}
+
             <div className="statement-amounts">
 
                 <div>
+
                     <span>
                         Total amount
                     </span>
 
                     <strong>
-                        ₹
-                        {totalAmount.toLocaleString(
-                            'en-IN',
-                            {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            }
-                        )}
+                        ₹{formatCurrency(
+                        totalAmount
+                    )}
                     </strong>
+
                 </div>
 
+
                 <div>
+
                     <span>
                         Paid amount
                     </span>
 
                     <strong>
-                        ₹
-                        {paidAmount.toLocaleString(
-                            'en-IN',
-                            {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            }
-                        )}
+                        ₹{formatCurrency(
+                        paidAmount
+                    )}
                     </strong>
+
                 </div>
 
+
                 <div>
+
                     <span>
                         Outstanding
                     </span>
 
-                    <strong>
-                        ₹
-                        {outstandingAmount.toLocaleString(
-                            'en-IN',
-                            {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            }
-                        )}
+                    <strong
+                        className={
+                            isUnpaid
+                                ? 'outstanding-unpaid'
+                                : isPartial
+                                    ? 'outstanding-partial'
+                                    : ''
+                        }
+                    >
+                        ₹{formatCurrency(
+                        outstandingAmount
+                    )}
                     </strong>
+
                 </div>
 
             </div>
+
+
+            {/* ==========================
+                Payment Status
+            ========================== */}
 
             <div className="statement-payment-status">
 
@@ -124,31 +206,55 @@ function StatementCard({
                     Payment status
                 </span>
 
+
                 <strong
-                    className={`payment-status ${paymentStatus.toLowerCase()}`}
+                    className={
+                        `payment-status ${normalizedPaymentStatus}`
+                    }
                 >
                     {paymentStatus}
                 </strong>
 
             </div>
 
+
+            {/* ==========================
+                Actions
+            ========================== */}
+
             <StatementActions
-                statementId={statementId}
-                paymentStatus={paymentStatus}
-                status={status}
+
+                statementId={
+                    statementId
+                }
+
+                paymentStatus={
+                    paymentStatus
+                }
+
+                status={
+                    status
+                }
+
                 onViewTransactions={
                     onViewTransactions
                 }
+
                 onMakePayment={
                     onMakePayment
                 }
+
                 onCloseStatement={
                     onCloseStatement
                 }
+
             />
 
         </div>
+
     )
+
 }
+
 
 export default StatementCard

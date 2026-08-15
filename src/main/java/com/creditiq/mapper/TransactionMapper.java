@@ -9,33 +9,94 @@ import com.creditiq.entity.CardTransaction;
 @Component
 public class TransactionMapper {
 
-    public CardTransaction toEntity(CreateTransactionRequestDTO request) {
+    public CardTransaction toEntity(
+            CreateTransactionRequestDTO request) {
 
         return CardTransaction.builder()
-                .transactionDate(request.getTransactionDate())
-                .merchantName(request.getMerchantName())
-                .amount(request.getAmount())
-                .transactionType(request.getTransactionType())
-                .category(request.getCategory())
-                .remarks(request.getRemarks())
+                .transactionDate(
+                        request.getTransactionDate())
+                .merchantName(
+                        request.getMerchantName())
+                .amount(
+                        request.getAmount())
+                .transactionType(
+                        request.getTransactionType())
+                .category(
+                        request.getCategory())
+                .remarks(
+                        request.getRemarks())
                 .build();
     }
 
-    public TransactionResponseDTO toResponseDTO(CardTransaction transaction) {
+
+    public TransactionResponseDTO toResponseDTO(
+            CardTransaction transaction) {
 
         return TransactionResponseDTO.builder()
-                .transactionId(transaction.getTransactionId())
-                .cardId(transaction.getCreditCard().getCardId())
-                .transactionDate(transaction.getTransactionDate())
-                .merchantName(transaction.getMerchantName())
-                .amount(transaction.getAmount())
-                .transactionType(transaction.getTransactionType())
-                .category(transaction.getCategory())
-                .rewardQuantity(transaction.getRewardQuantity())
-                .rewardMonetaryValue(transaction.getRewardMonetaryValue())
-                .rewardEligible(transaction.getRewardEligible())
-                .remarks(transaction.getRemarks())
-                .createdAt(transaction.getCreatedAt())
+
+                // ==========================
+                // Transaction Information
+                // ==========================
+
+                .transactionId(
+                        transaction.getTransactionId())
+
+                .cardId(
+                        transaction
+                                .getCreditCard()
+                                .getCardId())
+
+                .transactionDate(
+                        transaction.getTransactionDate())
+
+                .merchantName(
+                        transaction.getMerchantName())
+
+                .amount(
+                        transaction.getAmount())
+
+                .transactionType(
+                        transaction.getTransactionType())
+
+                .category(
+                        transaction.getCategory())
+
+
+                // ==========================
+                // Reward Information
+                // ==========================
+
+                .rewardMode(
+                        transaction
+                                .getCreditCard()
+                                .getRewardProgram() != null
+                                ? transaction
+                                .getCreditCard()
+                                .getRewardProgram()
+                                .getRewardMode()
+                                : null)
+
+                .rewardQuantity(
+                        transaction.getRewardQuantity())
+
+                .rewardMonetaryValue(
+                        transaction
+                                .getRewardMonetaryValue())
+
+                .rewardEligible(
+                        transaction.getRewardEligible())
+
+
+                // ==========================
+                // Other Details
+                // ==========================
+
+                .remarks(
+                        transaction.getRemarks())
+
+                .createdAt(
+                        transaction.getCreatedAt())
+
                 .build();
     }
 }

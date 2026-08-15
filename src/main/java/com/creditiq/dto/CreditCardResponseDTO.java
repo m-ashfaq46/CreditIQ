@@ -3,6 +3,7 @@ package com.creditiq.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.creditiq.enums.RewardMode;
 import com.creditiq.enums.RewardProfile;
 
 import lombok.AllArgsConstructor;
@@ -34,6 +35,8 @@ public class CreditCardResponseDTO {
     // ==========================
 
     private RewardProfile rewardProfile;
+
+    private RewardMode rewardMode;
 
 
     // ==========================
