@@ -2,6 +2,8 @@ package com.creditiq.dto;
 
 import java.math.BigDecimal;
 
+import com.creditiq.enums.RewardMode;
+
 import lombok.Builder;
 import lombok.Getter;
 
@@ -17,4 +19,7 @@ public class RecommendationResponseDTO {
 
     private BigDecimal rewardValue;
 
+    private RewardMode rewardMode;
+
+    private BigDecimal valueBackPercentage;
 }

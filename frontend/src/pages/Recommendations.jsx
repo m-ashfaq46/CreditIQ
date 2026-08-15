@@ -102,12 +102,10 @@ function Recommendations() {
             value,
         } = event.target
 
-
         setFormData((previous) => ({
             ...previous,
             [name]: value,
         }))
-
 
         setError('')
     }
@@ -123,7 +121,6 @@ function Recommendations() {
             setError('')
             setRecommendations([])
 
-
             const requestData = {
 
                 merchantName:
@@ -138,13 +135,11 @@ function Recommendations() {
                     ),
             }
 
-
             const response =
                 await api.post(
                     '/recommendations',
                     requestData
                 )
-
 
             setRecommendations(
                 response.data
@@ -156,7 +151,6 @@ function Recommendations() {
                 'Failed to get recommendations:',
                 error
             )
-
 
             setError(
                 error.response?.data?.message ||
@@ -180,6 +174,37 @@ function Recommendations() {
                 maximumFractionDigits: 2,
             }
         )
+    }
+
+
+    function formatPercentage(value) {
+
+        return Number(value || 0).toFixed(2)
+    }
+
+
+    function getRewardLabel(rewardMode) {
+
+        switch (rewardMode) {
+
+            case 'CASHBACK':
+                return 'Cashback'
+
+            case 'REWARD_POINTS':
+                return 'Reward Points'
+
+            case 'MILES':
+                return 'Miles'
+
+            default:
+                return 'Reward Units'
+        }
+    }
+
+
+    function isCashback(rewardMode) {
+
+        return rewardMode === 'CASHBACK'
     }
 
 
@@ -235,7 +260,6 @@ function Recommendations() {
                 <form onSubmit={handleSubmit}>
 
                     <div className="transaction-form-grid">
-
 
                         {/* Merchant */}
 
@@ -327,7 +351,6 @@ function Recommendations() {
 
                         </div>
 
-
                     </div>
 
 
@@ -380,8 +403,8 @@ function Recommendations() {
                             </h3>
 
                             <p>
-                                Cards ranked by expected
-                                reward value.
+                                Cards ranked by effective
+                                monetary value back.
                             </p>
 
                         </div>
@@ -389,76 +412,159 @@ function Recommendations() {
                     </div>
 
 
+                    {/* Transaction being evaluated */}
+
+                    <div className="dashboard-card recommendation-summary">
+
+                        <span>
+                            Transaction
+                        </span>
+
+                        <strong>
+                            {formData.merchantName}
+                        </strong>
+
+                        <span>
+                            •
+                        </span>
+
+                        <strong>
+                            {categories.find(
+                                (category) =>
+                                    category.value ===
+                                    formData.category
+                            )?.label || formData.category}
+                        </strong>
+
+                        <span>
+                            •
+                        </span>
+
+                        <strong>
+                            ₹{formatCurrency(formData.amount)}
+                        </strong>
+
+                    </div>
+
+
                     <div className="recommendation-list">
 
                         {recommendations.map(
-                            (recommendation, index) => (
+                            (recommendation, index) => {
 
-                                <div
-                                    className={
-                                        index === 0
-                                            ? 'dashboard-card recommendation-card best-recommendation'
-                                            : 'dashboard-card recommendation-card'
-                                    }
-                                    key={
-                                        recommendation.cardId
-                                    }
-                                >
+                                const rewardLabel =
+                                    getRewardLabel(
+                                        recommendation.rewardMode
+                                    )
 
-                                    <div className="recommendation-card-main">
+                                const cashback =
+                                    isCashback(
+                                        recommendation.rewardMode
+                                    )
 
-                                        <div>
+                                return (
 
-                                            {index === 0 && (
+                                    <div
+                                        className={
+                                            index === 0
+                                                ? 'dashboard-card recommendation-card best-recommendation'
+                                                : 'dashboard-card recommendation-card'
+                                        }
+                                        key={
+                                            recommendation.cardId
+                                        }
+                                    >
 
-                                                <p className="recommendation-best-label">
-                                                    BEST RECOMMENDATION
-                                                </p>
+                                        <div className="recommendation-card-main">
 
-                                            )}
-
-                                            <h3>
-                                                {
-                                                    recommendation.cardName
-                                                }
-                                            </h3>
-
-                                            <p className="recommendation-rank">
-                                                Rank #{index + 1}
-                                            </p>
-
-                                        </div>
-
-
-                                        <div className="recommendation-reward">
+                                            {/* ================================
+                                                Card Information
+                                            ================================= */}
 
                                             <div>
 
-                                                <span>
-                                                    Reward Units
-                                                </span>
+                                                {index === 0 && (
 
-                                                <strong>
+                                                    <p className="recommendation-best-label">
+                                                        BEST RECOMMENDATION
+                                                    </p>
+
+                                                )}
+
+                                                <h3>
                                                     {
-                                                        recommendation.rewardQuantity
+                                                        recommendation.cardName
                                                     }
-                                                </strong>
+                                                </h3>
+
+                                                <p className="recommendation-rank">
+                                                    Rank #{index + 1}
+                                                </p>
 
                                             </div>
 
 
-                                            <div>
+                                            {/* ================================
+                                                Reward Information
+                                            ================================= */}
 
-                                                <span>
-                                                    Monetary Value
-                                                </span>
+                                            <div className="recommendation-reward">
 
-                                                <strong>
-                                                    ₹
-                                                    {formatCurrency(
-                                                        recommendation.rewardValue
-                                                    )}
-                                                </strong>
+                                                {/* Reward Earned */}
+
+                                                <div>
+
+                                                    <span>
+                                                        {rewardLabel}
+                                                    </span>
+
+                                                    <strong>
+                                                        {cashback
+                                                            ? `₹${formatCurrency(
+                                                                recommendation.rewardQuantity
+                                                            )}`
+                                                            : formatCurrency(
+                                                                recommendation.rewardQuantity
+                                                            )}
+                                                    </strong>
+
+                                                </div>
+
+
+                                                {/* Monetary Value */}
+
+                                                <div>
+
+                                                    <span>
+                                                        Monetary Value
+                                                    </span>
+
+                                                    <strong>
+                                                        ₹
+                                                        {formatCurrency(
+                                                            recommendation.rewardValue
+                                                        )}
+                                                    </strong>
+
+                                                </div>
+
+
+                                                {/* Value Back */}
+
+                                                <div>
+
+                                                    <span>
+                                                        Value Back
+                                                    </span>
+
+                                                    <strong>
+                                                        {formatPercentage(
+                                                            recommendation.valueBackPercentage
+                                                        )}
+                                                        %
+                                                    </strong>
+
+                                                </div>
 
                                             </div>
 
@@ -466,9 +572,8 @@ function Recommendations() {
 
                                     </div>
 
-                                </div>
-
-                            )
+                                )
+                            }
                         )}
 
                     </div>

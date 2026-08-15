@@ -1,5 +1,7 @@
 package com.creditiq.service.impl;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -27,11 +29,8 @@ public class RecommendationServiceImpl
             CreditCardRepository creditCardRepository,
             RewardEngine rewardEngine) {
 
-        this.creditCardRepository =
-                creditCardRepository;
-
-        this.rewardEngine =
-                rewardEngine;
+        this.creditCardRepository = creditCardRepository;
+        this.rewardEngine = rewardEngine;
     }
 
     @Override
@@ -61,6 +60,37 @@ public class RecommendationServiceImpl
                             rule,
                             request.getAmount());
 
+
+            // =========================================
+            // Calculate Effective Value Back %
+            // =========================================
+
+            BigDecimal valueBackPercentage =
+                    BigDecimal.ZERO;
+
+            if (request.getAmount() != null
+                    && request.getAmount()
+                    .compareTo(BigDecimal.ZERO) > 0
+                    && reward.getRewardMonetaryValue() != null) {
+
+                valueBackPercentage =
+                        reward.getRewardMonetaryValue()
+                                .divide(
+                                        request.getAmount(),
+                                        6,
+                                        RoundingMode.HALF_UP)
+                                .multiply(
+                                        BigDecimal.valueOf(100))
+                                .setScale(
+                                        2,
+                                        RoundingMode.HALF_UP);
+            }
+
+
+            // =========================================
+            // Build Recommendation Response
+            // =========================================
+
             recommendations.add(
                     RecommendationResponseDTO.builder()
                             .cardId(card.getCardId())
@@ -69,8 +99,18 @@ public class RecommendationServiceImpl
                                     reward.getRewardQuantity())
                             .rewardValue(
                                     reward.getRewardMonetaryValue())
+                            .rewardMode(
+                                    card.getRewardProgram()
+                                            .getRewardMode())
+                            .valueBackPercentage(
+                                    valueBackPercentage)
                             .build());
         }
+
+
+        // =========================================
+        // Sort by Monetary Reward Value
+        // =========================================
 
         recommendations.sort(
                 Comparator.comparing(
