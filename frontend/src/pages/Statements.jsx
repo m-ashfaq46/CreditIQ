@@ -290,6 +290,11 @@ function Statements() {
         statementId
     ) {
 
+        console.log(
+            'MAKE PAYMENT CLICKED:',
+            statementId
+        )
+
         setSelectedStatementId(
             String(statementId)
         )
@@ -305,6 +310,13 @@ function Statements() {
 
         setSelectedStatementId('')
 
+    }
+
+    async function handlePaymentSuccess() {
+        setShowPaymentForm(false)
+        setSelectedStatementId(null)
+
+        await loadStatements()
     }
 
 
@@ -522,31 +534,16 @@ function Statements() {
             ========================== */}
 
             {showPaymentForm && (
-
-                <AddPaymentForm
-                    statements={
-                        statements
-                    }
-
-                    selectedStatementId={
-                        selectedStatementId
-                    }
-
-                    onCancel={
-                        handleCancelPayment
-                    }
-
-                    onSuccess={
-                        async () => {
-
-                            await fetchStatements()
-
-                            handleCancelPayment()
-
-                        }
-                    }
-                />
-
+                <div className="payment-modal-overlay">
+                    <div className="payment-modal">
+                        <AddPaymentForm
+                            statements={statements}
+                            selectedStatementId={selectedStatementId}
+                            onCancel={handleCancelPayment}
+                            onSuccess={handlePaymentSuccess}
+                        />
+                    </div>
+                </div>
             )}
 
 

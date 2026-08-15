@@ -2788,3 +2788,363 @@ a {
     padding: 12px;
   }
 }
+
+/* ============================================================
+   STATEMENT TRANSACTION VIEW
+   Scoped only to the View Transactions modal.
+   Existing page styling remains untouched.
+   ============================================================ */
+
+.transaction-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(5px);
+}
+
+.transaction-modal {
+  width: min(900px, 100%);
+  max-height: min(760px, 88vh);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--cq-surface);
+  border: 1px solid var(--cq-border);
+  border-radius: 18px;
+
+  box-shadow:
+          0 20px 45px rgba(15, 23, 42, 0.16),
+          0 4px 12px rgba(15, 23, 42, 0.08);
+
+  animation: transactionModalIn 180ms ease-out;
+}
+
+@keyframes transactionModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* ---------- Modal Header ---------- */
+
+.transaction-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  padding: 20px 24px;
+
+  background:
+          linear-gradient(
+                  135deg,
+                  #ffffff 0%,
+                  #f8faff 100%
+          );
+
+  border-bottom: 1px solid var(--cq-border);
+}
+
+.transaction-modal-header h3 {
+  margin: 0;
+
+  color: var(--cq-text);
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.25px;
+}
+
+.transaction-modal-header p {
+  margin: 4px 0 0;
+
+  color: var(--cq-text-muted);
+  font-size: 12px;
+}
+
+
+/* ---------- Close Button ---------- */
+
+.transaction-modal-header .form-close-button {
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  border: 1px solid var(--cq-border);
+  border-radius: 10px;
+
+  background: var(--cq-surface);
+  color: var(--cq-text-muted);
+
+  font-size: 22px;
+
+  box-shadow: var(--cq-shadow-sm);
+
+  transition:
+          background var(--cq-transition),
+          color var(--cq-transition),
+          border-color var(--cq-transition),
+          transform var(--cq-transition);
+}
+
+.transaction-modal-header .form-close-button:hover {
+  background: var(--cq-surface-soft);
+  border-color: var(--cq-border-strong);
+  color: var(--cq-text);
+  transform: translateY(-1px);
+}
+
+
+/* ---------- Transaction List ---------- */
+
+.statement-transactions-list {
+  flex: 1;
+
+  overflow-y: auto;
+
+  padding: 10px 24px 20px;
+
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+
+/* ---------- Individual Transaction ---------- */
+
+.statement-transaction-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+
+  padding: 15px 4px;
+
+  border-bottom: 1px solid #eef2f6;
+
+  transition:
+          background var(--cq-transition),
+          border-color var(--cq-transition);
+}
+
+.statement-transaction-row:hover {
+  background: #f8fbff;
+}
+
+.statement-transaction-row:last-child {
+  border-bottom: 0;
+}
+
+
+/* ---------- Main Transaction Information ---------- */
+
+.statement-transaction-row > div:first-child {
+  min-width: 0;
+
+  display: grid;
+  grid-template-columns: 105px minmax(140px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.statement-transaction-row .transaction-date {
+  color: var(--cq-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.statement-transaction-row > div:first-child strong {
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: var(--cq-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.statement-transaction-row .transaction-category {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 8px;
+
+  border-radius: 999px;
+
+  background: var(--cq-surface-soft);
+  border: 1px solid #edf1f5;
+
+  color: var(--cq-text-muted);
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+
+/* ---------- Transaction Type ---------- */
+
+.statement-transaction-row > div:nth-child(2) {
+  display: flex;
+  justify-content: center;
+}
+
+.statement-transaction-row .transaction-type {
+  min-width: 70px;
+  justify-content: center;
+
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+
+
+/* ---------- Amount ---------- */
+
+.statement-transaction-row > div:last-child {
+  min-width: 100px;
+
+  display: flex;
+  justify-content: flex-end;
+}
+
+.statement-transaction-row > div:last-child strong {
+  color: var(--cq-text);
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+
+/* Refund amount */
+
+.statement-transaction-row > div:last-child .refund {
+  color: var(--cq-success);
+}
+
+
+/* ---------- Loading / Empty State Inside Modal ---------- */
+
+.transaction-modal .dashboard-loading {
+  padding: 50px 24px;
+
+  text-align: center;
+
+  color: var(--cq-text-muted);
+  font-size: 13px;
+}
+
+
+/* ---------- Error ---------- */
+
+.transaction-modal .form-error {
+  margin: 18px 24px;
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 700px) {
+
+  .transaction-modal-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .transaction-modal {
+    max-height: 92vh;
+    border-radius: 15px;
+  }
+
+  .transaction-modal-header {
+    padding: 17px 18px;
+  }
+
+  .statement-transactions-list {
+    padding: 8px 18px 16px;
+  }
+
+  .statement-transaction-row {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+
+    padding: 14px 2px;
+  }
+
+  .statement-transaction-row > div:first-child {
+    grid-column: 1 / -1;
+
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+  }
+
+  .statement-transaction-row .transaction-date {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .statement-transaction-row .transaction-category {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .statement-transaction-row > div:first-child strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .statement-transaction-row > div:nth-child(2) {
+    justify-content: flex-start;
+  }
+
+  .statement-transaction-row > div:last-child {
+    min-width: auto;
+  }
+}
+
+
+/* ---------- Reduced Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .transaction-modal {
+    animation: none;
+  }
+}
+
+.payment-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.payment-modal {
+  width: min(720px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+}
