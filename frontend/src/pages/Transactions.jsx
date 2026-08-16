@@ -812,15 +812,23 @@ function Transactions() {
 
             {showAddForm && (
 
-                <AddTransactionForm
-                    onCancel={() =>
-                        setShowAddForm(false)
-                    }
-                    onTransactionAdded={
-                        handleTransactionAdded
-                    }
-                    cards={cards}
-                />
+                <div className="form-modal-overlay">
+
+                    <div className="form-modal">
+
+                        <AddTransactionForm
+                            onCancel={() =>
+                                setShowAddForm(false)
+                            }
+                            onTransactionAdded={
+                                handleTransactionAdded
+                            }
+                            cards={cards}
+                        />
+
+                    </div>
+
+                </div>
 
             )}
 

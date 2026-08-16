@@ -271,21 +271,29 @@ function CreditCards() {
 
             {showCardForm && (
 
-                <AddCardForm
+                <div className="form-modal-overlay">
 
-                    cardToEdit={
-                        cardToEdit
-                    }
+                    <div className="form-modal">
 
-                    onCancel={
-                        handleCancelForm
-                    }
+                        <AddCardForm
 
-                    onCardAdded={
-                        handleCardAdded
-                    }
+                            cardToEdit={
+                                cardToEdit
+                            }
 
-                />
+                            onCancel={
+                                handleCancelForm
+                            }
+
+                            onCardAdded={
+                                handleCardAdded
+                            }
+
+                        />
+
+                    </div>
+
+                </div>
 
             )}
 
