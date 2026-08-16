@@ -342,6 +342,27 @@ public class RewardEngine {
                             : null);
         }
 
+        /*
+         * ------------------------------------------------------
+         * Reward eligibility
+         * ------------------------------------------------------
+         *
+         * Some categories are explicitly excluded from rewards.
+         *
+         * Example:
+         * Amazon Pay ICICI excluded categories
+         * → zero reward
+         */
+        if (rule.getEligibleSpendMode() ==
+                EligibleSpendMode.NOT_ELIGIBLE) {
+
+            return zeroReward(
+                    rule.getRewardProgram() != null
+                            ? rule.getRewardProgram()
+                            .getRewardMode()
+                            : null);
+        }
+
 
         /*
          * ------------------------------------------------------

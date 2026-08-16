@@ -21,6 +21,9 @@ import com.creditiq.repository.CreditCardRepository;
 import com.creditiq.service.StatementService;
 import com.creditiq.service.TransactionService;
 
+import com.creditiq.entity.RewardRule;
+import com.creditiq.enums.EligibleSpendMode;
+
 @Service
 public class TransactionServiceImpl
         implements TransactionService {
@@ -139,13 +142,16 @@ public class TransactionServiceImpl
         if (request.getTransactionType() ==
                 TransactionType.PURCHASE) {
 
+            RewardRule rewardRule =
+                    rewardEngine.findMatchingRule(
+                            creditCard,
+                            request.getMerchantName(),
+                            request.getCategory()
+                                    .name());
+
             RewardResult rewardResult =
                     rewardEngine.calculateReward(
-                            rewardEngine.findMatchingRule(
-                                    creditCard,
-                                    request.getMerchantName(),
-                                    request.getCategory()
-                                            .name()),
+                            rewardRule,
                             request.getAmount());
 
 
@@ -190,7 +196,9 @@ public class TransactionServiceImpl
              */
 
             transaction.setRewardEligible(
-                    true);
+                    rewardRule != null &&
+                            rewardRule.getEligibleSpendMode()
+                                    != EligibleSpendMode.NOT_ELIGIBLE);
 
 
             /*
